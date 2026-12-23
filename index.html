@@ -164,6 +164,16 @@ button.alt { background: #8fe3ff; }
 button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); outline-offset: 3px; }
 .perks .card { transition: opacity 0.2s; }
+#shop { gap: 6px; justify-content: safe center; }
+@media (orientation: portrait) { #shop { position: fixed; inset: 0; z-index: 6; } }
+#shop button { touch-action: pan-y; }
+@media (min-width: 561px) {
+  #shop .cards { flex-wrap: nowrap; gap: 8px; }
+  #shop .card { flex: 1 1 0; padding: 8px 6px; gap: 4px; }
+  #shop .card .ico { width: 44px; height: 44px; }
+  #shop .card b { font-size: 8px; }
+  #shop .card .desc { font-size: 11px; line-height: 1.3; }
+}
 .perks.lock .card { opacity: 0.45; }
 #phMenu { display: none; }
 @media (pointer: coarse) { body.playing { touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; } }
@@ -231,7 +241,7 @@ button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); out
 <main class="wrap">
   <header>
     <h1>Groink Dash</h1>
-    <p class="sub">Cours, saute, vole : 26 mondes, un boss, 13 atouts et ton propre atelier de niveaux.</p>
+    <p class="sub">Cours, saute, vole : 26 mondes, 8 boss, 13 atouts et ton propre atelier de niveaux.</p>
     <p class="turn" style="display:none;margin:6px 0 0;font-weight:800">Tourne ton téléphone pour jouer en grand.</p>
   </header>
   <button id="phMenu" type="button" aria-label="Menu">&#9776;</button>
@@ -248,14 +258,19 @@ button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); out
       <p id="contInfo"></p>
       <div class="cards">
         <button type="button" class="card" id="contYes" style="--c:#3fbf5a"><span class="key">O</span><b>Continuer</b><span class="desc" id="contYesTxt"></span></button>
-        <button type="button" class="card" id="contNo" style="--c:#e0304a"><span class="key">N</span><b>Abandonner</b><span class="desc">Retour au début du jeu : tu perds tes pièces ET tes atouts. Tes niveaux débloqués et ton épargne restent en sécurité.</span></button>
+        <button type="button" class="card" id="contNo" style="--c:#e0304a"><span class="key">N</span><b>Abandonner</b><span class="desc">Retour au début du jeu : tu perds tes pièces ET tes atouts. Tes niveaux débloqués, ton épargne et tes jetons restent en sécurité.</span></button>
       </div>
+    </div>
+    <div class="perks" id="shop" hidden>
+      <h2>Boutique avant de partir</h2>
+      <p id="shopInfo"></p>
+      <div class="cards" id="shopCards"></div>
+      <button type="button" id="shopClose">Retour à la carte</button>
     </div>
     <div class="mapbar" id="mapbar" hidden>
       <button type="button" id="mapPlay">Jouer</button>
       <button type="button" id="mapSave" class="alt">Épargner</button>
-      <button type="button" id="mapHeart" class="alt">Cœur bonus</button>
-      <button type="button" id="mapStart" class="alt" hidden>Atout de départ</button>
+      <button type="button" id="mapShop" class="alt">Boutique</button>
       <button type="button" id="mapEdit" class="alt">Créer un niveau</button>
     </div>
     <div class="mapbar" id="titlebar" hidden>
@@ -299,6 +314,7 @@ const CEIL = GY - 7 * TILE, SHIP_UP = 640, SHIP_DN = 540, SHIP_VU = 112, SHIP_VD
 const PI_H = 12, PAD_V = 1.65, MV_H = 8, ROLL_W = 12, ROLL_H = 12, BOMB_F = 0.55, BOMB_E = 0.45, EMPTY = [];
 
 const ADMIN = { god: false, mult: 1 }; // mode test (jamais actif par défaut)
+const COYOTE = 0.07, BUFFER = 0.09, COYOTE_P = 0.14, BUFFER_P = 0.14; // tolérance de saut pour tous : un peu après le bord, un peu avant de toucher le sol (la prime « Pattes de velours » l'élargit)
 const RUNWAY = 4; // tuiles de terrain vierge ajoutées après chaque drapeau : le point de réapparition est toujours loin du prochain obstacle
 function levelBuilder() {
   const T = TILE, o = { spikes: [], blocks: [], gaps: [], coins: [], axes: [], rollers: [], bombs: [], saws: [], birds: [], pads: [], movers: [], zones: [], pistons: [], modes: [], checkpoints: [], endX: 0, off: 0 };
@@ -418,7 +434,7 @@ function buildLevel1() {
   o.speed = 112;
   o.news = ['AU MENU : PIQUES, BLOCS, TROUS', 'APPUIE POUR SAUTER'];
   const x = o.seq(14, [
-    ['S', 2, 13], ['G', 2, 13], ['B', 3, 1, 13], ['G', 2, 11], ['G', 2, 10], ['S', 1, 9], ['B', 3, 1, 10], ['CP', 8],
+    ['S', 1, 13], ['G', 2, 13], ['B', 3, 1, 13], ['G', 2, 11], ['G', 2, 10], ['S', 1, 9], ['B', 3, 1, 10], ['CP', 8],
     ['S', 1, 8], ['T', 5, 1, 12], ['S', 1, 12], ['H', 3], ['G', 2, 10], ['S', 1, 12], ['S', 1, 11], ['CP', 8],
     ['G', 2, 8], ['T', 4, 1, 12], ['B', 1, 1, 8], ['T', 5, 1, 8], ['SB', 4, 1, 2, 11], ['T', 2, 1, 8], ['B', 3, 1, 12]
   ]);
@@ -432,12 +448,11 @@ function buildLevel2() {
   o.speed = 116;
   o.news = ['NOUVEAU : BOULETS QUI BALANCENT', 'PASSE ENTRE LES BALANCEMENTS'];
   const x = o.seq(14, [
-    ['A', 2.77, 0.53, 2.97, 13], ['G', 2, 11], ['A', 2.66, 0.49, 6.16, 9], ['A', 2.92, 0.52, 2.2, 8], ['T', 4, 1, 10], ['S', 2, 8], ['S', 2, 8], ['S', 2, 9],
-    ['G', 2, 11], ['CP', 8],
-    ['G', 2, 7], ['A', 2.8, 0.5, 3.22, 11], ['B', 2, 1, 9], ['H', 3], ['G', 2, 8], ['B', 2, 1, 7], ['S', 1, 10], ['G', 2, 9],
-    ['T', 3, 1, 11], ['CP', 8],
-    ['T', 4, 1, 8], ['A', 2.28, 0.57, 2.42, 11], ['B', 2, 1, 10], ['A', 2.57, 0.54, 0.36, 9], ['S', 2, 9], ['T', 3, 1, 10], ['G', 2, 10], ['T', 2, 1, 11],
-    ['T', 2, 1, 9]
+    ['A', 2.77, 0.53, 5.04, 13], ['G', 2, 11], ['A', 2.66, 0.49, 6.16, 9], ['A', 2.92, 0.52, 2.2, 8], ['T', 4, 1, 10], ['S', 1, 8], ['S', 1, 8], ['S', 1, 9], ['G', 2, 11],
+    ['CP', 8],
+    ['G', 2, 7], ['A', 2.8, 0.5, 3.22, 11], ['B', 2, 1, 9], ['H', 3], ['G', 2, 8], ['B', 2, 1, 7], ['S', 1, 10], ['G', 2, 9], ['T', 3, 1, 11],
+    ['CP', 8],
+    ['T', 4, 1, 8], ['A', 2.28, 0.57, 2.42, 11], ['B', 2, 1, 11], ['A', 2.57, 0.54, 0.36, 9], ['S', 1, 9], ['T', 3, 1, 10], ['G', 2, 10], ['T', 2, 1, 11], ['T', 2, 1, 9]
   ]);
   o.end(x + 8);
   return o;
@@ -449,12 +464,12 @@ function buildLevel3() {
   o.speed = 120;
   o.news = ['NOUVEAU : PICS QUI SORTENT DU SOL', 'ILS SUIVENT UN RYTHME REGULIER'];
   const x = o.seq(14, [
-    ['PI', 1, 1.31, 0.02, 11], ['B', 2, 1, 7], ['PI', 1, 1.88, 0.04, 10], ['A', 2.21, 0.52, 3.36, 9], ['PI', 1, 1.78, 0.11, 8], ['PI', 2, 2.08, 0.88, 9], ['PI', 1, 1.86, 0.55, 8], ['SB', 5, 1, 1, 9],
-    ['SB', 4, 2, 1, 6], ['S', 2, 7], ['CP', 8],
-    ['PI', 2, 1.52, 0.45, 6], ['S', 2, 9], ['S', 2, 7], ['H', 3], ['A', 2.83, 0.5, 3.83, 8], ['A', 3.07, 0.54, 4.47, 7], ['PI', 1, 1.74, 0.73, 6], ['PI', 1, 1.85, 0.18, 6],
-    ['B', 2, 1, 8], ['B', 4, 1, 8], ['CP', 8],
-    ['G', 3, 6], ['A', 2.57, 0.51, 1.94, 10], ['T', 4, 1, 9], ['A', 2.68, 0.59, 2.34, 9], ['S', 2, 7], ['G', 2, 10], ['SB', 3, 1, 1, 6], ['G', 2, 7],
-    ['SB', 4, 1, 2, 6], ['A', 2.23, 0.53, 4.41, 9]
+    ['PI', 1, 1.31, 0.02, 11], ['B', 2, 1, 7], ['PI', 1, 1.88, 0.04, 10], ['A', 2.21, 0.52, 3.36, 9], ['PI', 1, 1.78, 0.11, 8], ['PI', 2, 2.08, 0.88, 9], ['PI', 1, 1.86, 0.55, 8], ['SB', 7, 1, 3, 10], ['SB', 4, 0, 1, 6],
+    ['S', 1, 7], ['CP', 8],
+    ['PI', 2, 1.52, 0.45, 6], ['S', 1, 9], ['S', 1, 7], ['H', 3], ['A', 2.83, 0.5, 3.83, 8], ['A', 3.07, 0.54, 4.47, 7], ['PI', 1, 1.74, 0.73, 6], ['PI', 1, 1.85, 0.18, 6], ['B', 2, 1, 8],
+    ['B', 4, 1, 8], ['CP', 8],
+    ['G', 2, 6], ['A', 2.57, 0.51, 1.94, 10], ['T', 4, 1, 9], ['A', 2.68, 0.59, 2.34, 9], ['S', 1, 7], ['G', 2, 10], ['SB', 5, 1, 3, 7], ['G', 2, 7], ['SB', 4, 1, 3, 6],
+    ['A', 2.23, 0.53, 4.41, 9]
   ]);
   o.end(x + 3);
   o.boss = true; o.chest = true;
@@ -484,7 +499,7 @@ function createWorld(level, perks, cp, snap) {
   const coins = level.coins.map((c, i) => ({ x: c.x, y: c.y, k: c.k, got: snap ? snap.got[i] : false }));
   return {
     level, perks: pk,
-    p: { x: cp >= 0 ? level.checkpoints[cp] : 0, y: GY - PS, vy: 0, grounded: true, rot: 0, air: (level.dbl ? 1 : 0) + (pk.dbl ? 1 : 0), chute: false, gliding: false },
+    p: { x: snap && snap.arena ? level.endX - 1 : cp >= 0 ? level.checkpoints[cp] : 0, y: GY - PS, vy: 0, grounded: true, rot: 0, air: (level.dbl ? 1 : 0) + (pk.dbl ? 1 : 0), chute: false, gliding: false },
     mode: 0, ride: null, coyote: 0, buf: 0, inv: 0, shieldUsed: false, dead: false, win: false, cause: '', events: [], arena: false, boss: null, balls: [],
     coins, coinCount: snap ? snap.count : 0, cp: cp, snap: snap || { got: coins.map(() => false), count: 0 }
   };
@@ -516,13 +531,13 @@ function stepWorld(w, held, pressed, duck) {
     if (nm !== (w.mode | 0)) enterMode(w, nm);
     if (w.mode) { stepPhase(w, held, pressed, duck, prevBottom); return; }
   }
-  if (pressed) w.buf = pk.paws ? 0.1 : dt;
+  if (pressed) w.buf = pk.paws ? BUFFER_P : BUFFER;
   const canGround = p.grounded || w.coyote > 0;
   const spr = pk.spring ? 1.14 : 1;
   if ((held || w.buf > 0) && canGround) {
     p.vy = -JUMP * spr; p.grounded = false; w.coyote = 0; w.buf = 0; w.events.push('jump');
   } else if (pressed && !p.grounded && w.coyote <= 0 && p.air > 0) {
-    p.vy = -JUMP * 0.92 * spr; p.air--; w.events.push('djump');
+    p.vy = -JUMP * 0.92 * spr; p.air--; w.buf = 0; w.events.push('djump');
   } else if (pressed && !p.grounded && pk.glide) {
     p.chute = true;
   }
@@ -554,7 +569,7 @@ function stepWorld(w, held, pressed, duck) {
     }
   }
   if (p.grounded && w.ride == null && p.y + PS >= GY - 0.5) {
-    for (const pd of (L.pads || EMPTY)) if (cx >= pd.x && cx < pd.x + pd.w) { p.vy = -JUMP * PAD_V; p.grounded = false; w.events.push('pad'); break; }
+    for (const pd of (L.pads || EMPTY)) if (cx >= pd.x && cx < pd.x + pd.w) { p.vy = -JUMP * PAD_V; p.grounded = false; w.coyote = 0; w.buf = 0; w.events.push('pad'); break; }
   }
   const s = pk.diet ? 3 : 1;
   for (const sp of L.spikes) {
@@ -583,7 +598,7 @@ function stepWorld(w, held, pressed, duck) {
     if (circHit(q.x, q.y, 6, p.x + s, p.y + s, PS - 2 * s, PS - 2 * s)) { if (hurt(w, 'oiseau')) return; }
   }
   if (p.y + PS > GY + 4) { if (ADMIN.god) { p.y = GY - PS; p.vy = 0; p.grounded = true; } else { w.dead = true; w.cause = 'fosse'; return; } }
-  if (p.grounded) { w.coyote = pk.paws ? 0.1 : 0; p.air = (L.dbl ? 1 : 0) + (pk.dbl ? 1 : 0); p.chute = false; p.gliding = false; }
+  if (p.grounded) { w.coyote = pk.paws ? COYOTE_P : COYOTE; p.air = (L.dbl ? 1 : 0) + (pk.dbl ? 1 : 0); p.chute = false; p.gliding = false; }
   else w.coyote = Math.max(0, w.coyote - dt);
   stepTail(w, prevBottom);
 }
@@ -607,9 +622,13 @@ function stepTail(w, prevBottom) {
     else break;
   }
   if (p.x >= L.endX && !w.arena) {
-    if (L.boss === true) { w.arena = true; p.x = L.endX; initBoss(w); w.events.push('arena'); } else w.win = true;
+    if (L.boss) {
+      w.arena = true; p.x = L.endX; // le combat devient un point de reprise : après une mort, on revient directement devant le boss
+      w.snap = { got: w.coins.map(c => c.got), count: w.coinCount, bossHp: w.snap ? w.snap.bossHp : undefined, arena: true }; w.events.push('cp');
+      if (L.boss === true) initBoss(w); else initBoss2(w); w.events.push('arena');
+    } else w.win = true;
   }
-  if (w.arena) stepBoss(w, prevBottom);
+  if (w.arena) { if (L.boss === true) stepBoss(w, prevBottom); else stepBoss2(w, prevBottom); }
 }
 
 
@@ -668,7 +687,7 @@ function stepPhase(w, held, pressed, duck, prevBottom) {
     }
     bx = p.x + s; by = p.y + s; bw = bh = PS - 2 * s;
   } else { // DINO : saut sec (gravité renforcée), se baisser au sol = gabarit plat, en l'air = plongeon
-    if (pressed) w.buf = pk.paws ? 0.1 : dt;
+    if (pressed) w.buf = pk.paws ? BUFFER_P : BUFFER;
     if ((held || w.buf > 0) && (p.grounded || w.coyote > 0)) { p.vy = -JUMP * (pk.spring ? 1.14 : 1); p.grounded = false; w.coyote = 0; w.buf = 0; w.events.push('jump'); }
     if (w.buf > 0) w.buf -= dt;
     p.vy += GRAV * (L.grav || 1) * DINO_G * (duck && !p.grounded ? DINO_DIVE : 1) * dt;
@@ -683,7 +702,7 @@ function stepPhase(w, held, pressed, duck, prevBottom) {
     if (p.y + PS > GY + 4) { if (ADMIN.god) { p.y = GY - PS; p.vy = 0; p.grounded = true; } else { w.dead = true; w.cause = 'fosse'; return; } }
     s = pk.diet ? 3 : 1; bx = p.x + s; bw = PS - 2 * s;
     if (duck && p.grounded) { by = p.y + PS - DUCK_H; bh = DUCK_H; } else { by = p.y + s; bh = PS - 2 * s; }
-    w.coyote = p.grounded ? (pk.paws ? 0.1 : 0) : Math.max(0, w.coyote - dt);
+    w.coyote = p.grounded ? (pk.paws ? COYOTE_P : COYOTE) : Math.max(0, w.coyote - dt);
   }
   const hz = phaseHazard(w, bx, by, bw, bh); if (hz && hurt(w, hz)) return;
   stepTail(w, prevBottom);
@@ -739,20 +758,109 @@ function stepBoss(w, prevBottom) {
     }
   }
 }
+
+// ---- Gardiens des mondes 6, 9, 12, 15, 18, 21 et 24 ----
+// Chacun répète ses attaques dans un ordre fixe (on peut les apprendre) et a sa propre règle. Tout est déterministe : le contrôle d'équité peut les rejouer.
+// b.x = bord gauche du boss par rapport au héros ; b.y = hauteur de ses pieds au-dessus du sol ; b.side = 1 il est à droite, -1 à gauche.
+const BOSS_REST2 = 168;
+const BOSSES = {
+  yeti: { name: 'LE YETI', hp: 3, w: 26, h: 24, hint: 'GROSSE BOULE : DOUBLE SAUT', cyc: [['shot', { list: [['snow', 5, 5]], n: 2, gap: 0.95, v: 115 }], ['charge', { v: 130 }], ['shot', { list: [['big', 11, 11]], n: 1, gap: 1, v: 100 }], ['charge', { v: 145 }]] },
+  ours: { name: 'NOUNOURS GEANT', hp: 3, w: 26, h: 24, hint: 'GRAND BOND : RESTE AU SOL', cyc: [['hop', { to: 70, H: 26, T: 0.7 }], ['hop', { to: -56, H: 54, T: 1.0, both: 1 }], ['shot', { list: [['candy', 5, 5]], n: 2, gap: 1.1, v: 105, bounce: 190 }], ['charge', { v: 120 }]] },
+  taupe: { name: 'LA TAUPE FOREUSE', hp: 4, w: 26, h: 24, hint: 'SAUTE QUAND LA TERRE TREMBLE', cyc: [['mole', { v: 105 }], ['shot', { list: [['rock', 6, 6]], n: 3, gap: 0.85, v: 130 }], ['charge', { v: 130 }], ['mole', { v: 135 }], ['charge', { v: 145 }]] },
+  idole: { name: 'L IDOLE DE PIERRE', hp: 4, w: 26, h: 24, hint: 'POING EN HAUTEUR : NE SAUTE PAS', cyc: [['shot', { list: [['wave', 4, 4]], n: 3, gap: 0.8, v: 125 }], ['shot', { list: [['fist', 27, 6]], n: 3, gap: 0.6, v: 140 }], ['charge', { v: 110 }]] },
+  dragon: { name: 'LE DRAGON', hp: 4, w: 26, h: 24, hint: 'FEU BAS : SAUTE. FEU HAUT : RESTE', cyc: [['fly', { y: 44, x: 150 }], ['shot', { list: [['fire', 6, 5], ['fire', 27, 5], ['fire', 6, 5], ['fire', 27, 5]], n: 4, gap: 0.85, v: 145 }], ['charge', { v: 150, dive: 1 }]] },
+  demon: { name: 'LE DEMON', hp: 5, w: 26, h: 24, hint: 'IL ATTAQUE DES DEUX COTES', cyc: [['shot', { list: [['imp', 6, 5], ['imp', 6, 5], ['imp', 27, 5]], n: 3, gap: 0.75, v: 150 }], ['charge', { v: 165, both: 1 }], ['shot', { list: [['imp', 27, 5], ['imp', 6, 5], ['imp', 6, 5]], n: 3, gap: 0.7, v: 160 }], ['charge', { v: 175, both: 1 }]] },
+  ninja: { name: 'LE MAITRE NINJA', hp: 5, w: 26, h: 24, hint: 'SEUL LE VRAI A UNE OMBRE', cyc: [['shot', { list: [['star', 6, 4], ['star', 27, 4], ['star', 6, 4], ['star', 27, 4], ['star', 6, 4]], n: 5, gap: 0.62, v: 165 }], ['clones', { v: 140, k: 1 }], ['shot', { list: [['star', 27, 4], ['star', 6, 4], ['star', 6, 4], ['star', 27, 4]], n: 4, gap: 0.62, v: 170 }], ['clones', { v: 150, k: 2, both: 1 }], ['clones', { v: 150, k: 0 }]] }
+};
+const CLONE_GAP = 62;
+function initBoss2(w) {
+  const d = BOSSES[w.level.boss], hp = w.snap && typeof w.snap.bossHp === 'number' ? w.snap.bossHp : d.hp;
+  w.boss = { kind: w.level.boss, hp, max: d.hp, st: 'enter', t: 0, x: 330, y: 0, side: 1, step: 0, n: 0, wait: 0, vx: 0, x0: 0, under: false, k: 0 }; w.balls = [];
+}
+const bossNext = (b) => { b.step++; b.t = 0; b.n = 0; b.st = 'act'; b.under = false; };
+const bossAway = (b, side) => { b.side = side; b.x = side > 0 ? 330 : -196; b.st = 'enter'; b.t = 0; b.n = 0; b.y = 0; b.under = false; };
+function stepBoss2(w, prevBottom) {
+  const b = w.boss, d = BOSSES[b.kind], p = w.p, pk = w.perks, dt = DT, sp = 1 + 0.05 * (b.max - b.hp); b.t += dt;
+  if (b.st === 'dying') { if (b.t >= 2.2) w.win = true; return; }
+  if (b.st === 'hurt') { b.x += b.vx * dt; b.y = Math.max(0, b.y - 80 * dt); if (b.x > 330 || b.x < -196) bossAway(b, 1); }
+  else if (b.st === 'enter') {
+    if (b.t > 0.7) { // « ! » au bord avant qu'il apparaisse
+      if (b.side > 0) { b.x -= 170 * dt; if (b.x <= BOSS_REST2) { b.x = BOSS_REST2; b.st = 'act'; b.t = 0; } }
+      else { b.x += 170 * dt; if (b.x >= -BOSS_REST2 + 40) { b.x = -BOSS_REST2 + 40; b.st = 'act'; b.t = 0; } }
+    }
+  } else {
+    const [kind, o] = d.cyc[b.step % d.cyc.length], side = b.side;
+    if (kind === 'shot') {
+      const lead = 0.55, v = o.v * sp;
+      if (b.n < o.n && b.t >= lead + b.n * o.gap / sp) {
+        const [k, y, r] = o.list[b.n % o.list.length];
+        w.balls.push({ dx: b.x + (side > 0 ? -2 : d.w + 2), y: GY - y, vx: -side * v, vy: 0, g: o.bounce ? 700 : 0, up: o.bounce || 0, r, k }); b.n++; w.events.push('throw');
+      }
+      if (b.n >= o.n && b.t >= lead + (o.n - 1) * o.gap / sp + 340 / v - 0.5) bossNext(b); // il attend que ses tirs soient passés
+    } else if (kind === 'charge') {
+      if (b.t < 0.75) { if (b.n === 0) { b.n = 1; w.events.push('wind'); } }
+      else {
+        b.x -= side * o.v * sp * dt;
+        if (o.dive) { const dist = Math.abs(b.x + d.w / 2 - 7); b.y = Math.max(0, Math.min(44, (dist - 70) * 0.7)); }
+        if (side > 0 ? b.x < -d.w - 40 : b.x > 330) { b.step++; bossAway(b, o.both ? -side : 1); }
+      }
+    } else if (kind === 'hop') {
+      const T = o.T / Math.sqrt(sp), lead = 0.45, c0 = b.n ? b.x0 : b.x + d.w / 2, c1 = 7 + side * (o.to - 7);
+      if (b.t >= lead) {
+        if (!b.n) { b.n = 1; b.x0 = c0; w.events.push('wind'); }
+        const u = Math.min(1, (b.t - lead) / T); b.x = b.x0 + (c1 - b.x0) * u - d.w / 2; b.y = 4 * o.H * u * (1 - u);
+        if (u >= 1 && b.t >= lead + T + 0.25) { b.y = 0; if (o.to < 0) b.side = -side; bossNext(b); }
+      }
+    } else if (kind === 'fly') {
+      const tx = side > 0 ? o.x : -o.x + 14, k = Math.min(1, dt * 5);
+      b.x += (tx - b.x) * k; b.y += (o.y - b.y) * k; if (b.t >= 0.8) { b.y = o.y; bossNext(b); }
+    } else if (kind === 'mole') {
+      const c = b.x + d.w / 2;
+      if (b.n === 0) { b.under = true; b.y = -30; const nx = c - side * o.v * sp * dt; b.x = nx - d.w / 2; if (side > 0 ? nx <= 9 : nx >= 5) { b.x = 7 - d.w / 2; b.n = 1; b.t = 0; w.events.push('wind'); } }
+      else if (b.t < 0.55) b.y = -30; // la terre tremble sous le héros : c'est le moment de préparer son saut
+      else if (b.t < 1.25) { b.under = false; b.y = Math.min(-8, -30 + (b.t - 0.55) * 200); }
+      else if (b.t < 1.5) b.y = -8 - (b.t - 1.25) * 90;
+      else { b.step++; bossAway(b, 1); }
+    } else if (kind === 'clones') {
+      if (b.t < 0.9) { b.k = o.k; if (b.n === 0) { b.n = 1; w.events.push('wind'); } }
+      else {
+        b.x -= side * o.v * sp * dt;
+        if (side > 0 ? b.x < -d.w - 40 - (2 - o.k) * CLONE_GAP : b.x > 330 + (2 - o.k) * CLONE_GAP) { b.step++; bossAway(b, o.both ? -side : 1); }
+      }
+    }
+  }
+  const s = pk.diet ? 3 : 1;
+  for (let i = w.balls.length - 1; i >= 0; i--) {
+    const q = w.balls[i]; q.dx += q.vx * dt;
+    if (q.g) { q.vy += q.g * dt; q.y += q.vy * dt; if (q.y >= GY - q.r) { q.y = GY - q.r; q.vy = -q.up; } }
+    if (q.dx < -200 || q.dx > 340) { w.balls.splice(i, 1); continue; }
+    if (circHit(p.x + q.dx, q.y, q.r - 0.5, p.x + s, p.y + s, PS - 2 * s, PS - 2 * s)) { w.balls.splice(i, 1); if (hurt(w, q.k === 'fire' || q.k === 'imp' ? 'feu' : 'boss')) return; }
+  }
+  if (b.st !== 'hurt' && !b.under && b.y + d.h > 2) {
+    const bx = p.x + b.x, top = GY - (b.y + d.h), bot = GY - Math.max(0, b.y);
+    if (hit(p.x + 1, p.y + 1, PS - 2, PS - 2, bx + 2, top, d.w - 4, bot - top)) {
+      if (p.vy > 0 && prevBottom <= top + 9) {
+        b.hp--; if (w.snap) w.snap.bossHp = b.hp; p.y = top - PS; p.vy = -JUMP * 0.9; p.grounded = false; p.chute = false; p.air = (w.level.dbl ? 1 : 0) + (pk.dbl ? 1 : 0); w.coyote = 0; w.buf = 0;
+        w.events.push('bosshit'); b.t = 0; w.balls = [];
+        if (b.hp <= 0) { b.st = 'dying'; w.events.push('bossdead'); }
+        else { b.st = 'hurt'; b.vx = bx + d.w / 2 > p.x + PS / 2 ? 220 : -220; b.step++; w.inv = Math.max(w.inv, 0.5); }
+      } else if (hurt(w, 'boss')) return;
+    }
+  }
+}
 function buildLevel5() {
   const o = levelBuilder();
   o.theme = 'west5'; o.title = 'LA POURSUITE'; o.music = { roots: [57, 52, 57, 55], ch: [[0, 4, 7], [0, 3, 7], [0, 4, 7], [0, 4, 7]], arp: [0, 2, 1, 2, 0, 2, 1, 2], step: 0.12 };
   o.speed = 124;
   o.news = ['NOUVEAU : TONNEAUX, BOMBES, VAUTOURS', '+ PHASE DINO (BAISSE-TOI)', 'APPUIE ET BAISSE-TOI SOUS LES OISEAUX'];
   const x = o.seq(14, [
-    ['BM', 10], ['R', 72, 9], ['F', 60, 68, 10], ['R', 76, 8], ['B', 2, 1, 6], ['R', 49, 7], ['G', 2, 6], ['F', 26, 59, 7],
-    ['G', 3, 7], ['CP', 8], ['MD', 6, 9, 30, 6, 8],
-    ['R', 49, 5], ['R', 71, 9], ['F', 70, 64, 6], ['H', 3], ['B', 4, 1, 7], ['S', 1, 8], ['F', 70, 47, 9], ['BM', 9],
+    ['BM', 10], ['R', 72, 9], ['F', 60, 68, 10], ['R', 76, 8], ['B', 2, 1, 6], ['R', 49, 7], ['G', 2, 6], ['F', 26, 59, 7], ['G', 3, 7],
+    ['CP', 8],
+    ['MD', 6, 9, 30, 10, 8], ['R', 49, 5], ['R', 71, 9], ['F', 70, 64, 6], ['H', 3], ['B', 4, 1, 7], ['S', 1, 8], ['F', 70, 47, 9], ['BM', 9],
     ['BM', 7], ['CP', 8],
-    ['R', 84, 6], ['F', 26, 68, 7], ['F', 26, 90, 8], ['PI', 3, 2.06, 0.1, 5], ['F', 26, 88, 6], ['R', 65, 7], ['F', 70, 62, 8], ['S', 2, 5],
-    ['BM', 8], ['CP', 8],
-    ['S', 2, 7], ['S', 2, 8], ['F', 60, 84, 5], ['R', 53, 7], ['BM', 6], ['BM', 6], ['B', 3, 1, 8], ['R', 72, 5],
-    ['B', 4, 1, 7]
+    ['R', 84, 6], ['F', 26, 68, 7], ['F', 26, 90, 8], ['PI', 3, 2.06, 0.1, 5], ['F', 26, 88, 6], ['R', 65, 7], ['F', 70, 62, 8], ['S', 1, 5], ['BM', 8],
+    ['CP', 8],
+    ['S', 1, 7], ['S', 1, 8], ['F', 60, 84, 5], ['R', 53, 7], ['BM', 6], ['BM', 6], ['B', 3, 1, 8], ['R', 72, 5], ['B', 4, 1, 7]
   ]);
   o.end(x + 8);
   return o;
@@ -765,16 +873,17 @@ function buildLevel6() {
   o.speed = 128;
   o.news = ['NOUVEAU : DOUBLE SAUT !', '+ PHASE BOULE (GRAVITE)', 'APPUIE POUR INVERSER LA GRAVITE'];
   const x = o.seq(14, [
-    ['B', 2, 2, 9], ['G', 6, 10], ['B', 3, 1, 7], ['G', 4, 7], ['B', 3, 1, 5], ['BM', 5], ['ST', 2, 3, 5], ['BM', 5],
-    ['ST', 3, 3, 8], ['B', 1, 2, 6], ['CP', 8], ['MB', 5, 10, 3, 6],
-    ['B', 4, 2, 5], ['R', 66, 5], ['B', 1, 2, 8], ['H', 3], ['PH', 6, 0, 7], ['PG', 6, 1, 7], ['ST', 2, 3, 6], ['S', 2, 8],
+    ['B', 2, 2, 9], ['G', 6, 10], ['B', 3, 1, 7], ['G', 4, 7], ['B', 3, 1, 5], ['BM', 5], ['ST', 2, 3, 5], ['BM', 5], ['ST', 3, 3, 8],
+    ['B', 1, 2, 6], ['CP', 8],
+    ['MB', 5, 10, 3, 6], ['B', 4, 2, 5], ['R', 66, 6], ['B', 1, 2, 8], ['H', 3], ['PH', 6, 0, 7], ['PG', 6, 1, 7], ['ST', 2, 3, 6], ['S', 2, 8],
     ['BM', 5], ['B', 1, 1, 6], ['CP', 8],
-    ['PH', 6, 2, 8], ['B', 2, 1, 8], ['S', 1, 7], ['R', 82, 7], ['PG', 5, 1, 6], ['B', 3, 1, 5], ['PG', 6, 1, 8], ['F', 60, 71, 8],
-    ['PG', 6, 1, 11], ['PH', 8, 2, 8], ['CP', 8],
-    ['G', 4, 8], ['BM', 7], ['PG', 5, 1, 8], ['F', 40, 33, 8], ['PG', 5, 1, 8], ['PH', 9, 1, 5], ['S', 2, 7], ['T', 3, 1, 6],
-    ['G', 6, 7], ['S', 2, 6]
+    ['PH', 6, 2, 8], ['B', 2, 1, 8], ['S', 1, 7], ['R', 82, 7], ['PG', 5, 1, 6], ['B', 3, 1, 5], ['PG', 6, 1, 8], ['F', 60, 71, 8], ['PG', 6, 1, 11],
+    ['PH', 8, 2, 8], ['CP', 8],
+    ['G', 4, 8], ['BM', 7], ['PG', 5, 1, 8], ['F', 40, 33, 8], ['PG', 5, 1, 8], ['PH', 9, 1, 5], ['S', 2, 7], ['T', 3, 1, 6], ['G', 6, 7],
+    ['S', 2, 6]
   ]);
   o.end(x + 8);
+  o.boss = 'yeti';
   return o;
 }
 
@@ -806,14 +915,14 @@ function buildLevel8() {
   o.speed = 124;
   o.news = ['NOUVEAU : GRAVITE LUNAIRE', '+ PHASE WAVE', 'MAINTIENS : DIAGONALE VERS LE HAUT'];
   const x = o.seq(14, [
-    ['G', 9, 6], ['BM', 7], ['G', 10, 4], ['R', 60, 3], ['PG', 7, 1, 3], ['G', 10, 5], ['G', 9, 5], ['B', 4, 2, 3],
-    ['G', 6, 3], ['G', 10, 4], ['W', 16, 2.37, 2.71, 8], ['CP', 8], ['MW', 5, 3, 2, 5, 6],
-    ['F', 60, 34, 6], ['BM', 5], ['F', 50, 45, 6], ['H', 3], ['S', 1, 6], ['G', 7, 5], ['BM', 6], ['B', 4, 2, 3],
+    ['G', 9, 6], ['BM', 7], ['G', 10, 4], ['R', 60, 3], ['PG', 7, 1, 7], ['G', 9, 5], ['G', 9, 5], ['B', 4, 2, 3], ['G', 6, 3],
+    ['G', 10, 4], ['W', 16, 2.37, 2.71, 8], ['CP', 8],
+    ['MW', 5, 4, 2, 5, 6], ['F', 60, 34, 6], ['BM', 5], ['F', 50, 45, 6], ['H', 3], ['S', 1, 6], ['G', 7, 5], ['BM', 6], ['B', 4, 2, 3],
     ['PG', 7, 1, 4], ['B', 1, 1, 6], ['PG', 5, 2, 7], ['CP', 8],
-    ['W', 16, 2.82, 0.27, 4], ['R', 78, 4], ['W', 40, 3.03, 0.39, 4], ['F', 60, 41, 4], ['PH', 7, 2, 6], ['F', 60, 77, 3], ['R', 100, 3], ['B', 1, 1, 5],
-    ['B', 4, 1, 5], ['B', 2, 1, 6], ['PG', 6, 3, 8], ['CP', 8],
-    ['G', 5, 4], ['R', 82, 3], ['PG', 5, 3, 4], ['B', 5, 1, 3], ['R', 46, 5], ['R', 97, 4], ['S', 2, 3], ['BM', 5],
-    ['BM', 6], ['S', 2, 5], ['R', 97, 7]
+    ['W', 16, 2.82, 0.27, 4], ['R', 78, 4], ['W', 40, 3.03, 0.39, 4], ['F', 60, 41, 4], ['PH', 7, 2, 6], ['F', 60, 77, 3], ['R', 100, 3], ['B', 1, 1, 5], ['B', 4, 1, 5],
+    ['B', 2, 1, 6], ['PG', 6, 3, 8], ['CP', 8],
+    ['G', 5, 4], ['R', 82, 3], ['PG', 5, 3, 4], ['B', 5, 1, 3], ['R', 46, 5], ['R', 97, 4], ['S', 2, 3], ['BM', 5], ['BM', 6],
+    ['S', 2, 5], ['R', 97, 7]
   ]);
   o.end(x + 8);
   return o;
@@ -826,18 +935,19 @@ function buildLevel9() {
   o.speed = 134;
   o.news = ['NOUVEAU : ZONES COLLANTES', '+ PHASES VAISSEAU ET DINO', 'ET TAPIS ROULANTS'];
   const x = o.seq(14, [
-    ['Z', 1.4], ['PI', 2, 1.66, 0.87, 6], ['PI', 1, 1.33, 0.39, 9], ['ZE'], ['Z', 1.4], ['S', 1, 7], ['PI', 1, 2.09, 0.48, 9], ['ZE'],
-    ['MV', 8, 24, 28, 2.04, 4.15, 3], ['PI', 1, 1.31, 0.59, 5], ['PG', 4, 1, 4], ['F', 40, 85, 5], ['W', 40, 2.25, 3.24, 6], ['PG', 5, 1, 5], ['G', 4, 8], ['CP', 8], ['MS', 7, 4, 2, 6, 6],
-    ['R', 59, 3], ['PI', 2, 2.1, 0.53, 4], ['G', 7, 4], ['H', 3], ['Z', 1.4], ['B', 4, 1, 6], ['S', 1, 6], ['ZE'],
-    ['MV', 8, 12, 40, 2.6, 4.16, 6], ['R', 92, 6], ['Z', 1.4], ['PI', 3, 1.4, 0.99, 7], ['S', 2, 8], ['ZE'], ['S', 2, 7], ['CP', 8], ['MD', 6, 9, 30, 7, 6],
-    ['PG', 6, 2, 5], ['G', 7, 6], ['R', 81, 5], ['R', 94, 6], ['S', 3, 6], ['R', 61, 5], ['PG', 6, 2, 6], ['Z', 0.6],
+    ['Z', 1.4], ['PI', 2, 1.66, 0.87, 6], ['PI', 1, 1.33, 0.39, 9], ['ZE'], ['Z', 1.4], ['S', 1, 7], ['PI', 1, 2.09, 0.48, 9], ['ZE'], ['MV', 8, 24, 28, 2.04, 4.15, 3],
+    ['PI', 1, 1.31, 0.59, 5], ['PG', 4, 1, 4], ['F', 40, 85, 5], ['W', 40, 2.25, 3.24, 6], ['PG', 5, 1, 5], ['G', 4, 8], ['CP', 8],
+    ['MS', 7, 4, 2, 6, 6], ['R', 59, 3], ['PI', 2, 2.1, 0.53, 4], ['G', 6, 4], ['H', 3], ['Z', 1.4], ['B', 4, 1, 6], ['S', 1, 6], ['ZE'],
+    ['MV', 8, 12, 40, 2.6, 4.16, 6], ['R', 92, 6], ['Z', 1.4], ['PI', 3, 1.4, 0.99, 7], ['S', 2, 8], ['ZE'], ['S', 2, 7], ['CP', 8],
+    ['MD', 6, 9, 30, 7, 6], ['PG', 6, 2, 5], ['G', 6, 6], ['R', 81, 5], ['R', 94, 6], ['S', 3, 6], ['R', 61, 5], ['PG', 6, 2, 6], ['Z', 0.6],
     ['S', 2, 6], ['S', 1, 9], ['ZE'], ['BM', 7], ['CP', 8],
-    ['W', 40, 2.87, 6, 4], ['MV', 5, 6, 12, 3.48, 1.44, 6], ['MV', 8, 18, 12, 2.49, 5.43, 4], ['PG', 6, 2, 3], ['PI', 3, 1.7, 0.96, 6], ['MV', 7, 18, 28, 3.34, 2.03, 3], ['R', 84, 3], ['B', 2, 2, 3],
-    ['S', 1, 8], ['CP', 8],
-    ['S', 3, 3], ['S', 2, 6], ['BM', 6], ['Z', 0.6], ['R', 63, 7], ['B', 2, 2, 9], ['ZE'], ['Z', 0.6],
-    ['G', 3, 5], ['B', 3, 1, 5], ['ZE'], ['W', 40, 1.96, 0.55, 3], ['B', 1, 2, 6], ['PI', 2, 1.47, 0.17, 6], ['PI', 2, 2.02, 0.38, 7]
+    ['W', 40, 2.87, 6, 4], ['MV', 5, 6, 12, 3.48, 1.44, 6], ['MV', 8, 18, 12, 2.49, 5.43, 4], ['PG', 6, 2, 3], ['PI', 3, 1.7, 0.96, 6], ['MV', 7, 18, 28, 3.34, 2.03, 3], ['R', 84, 3], ['B', 2, 2, 3], ['S', 1, 8],
+    ['CP', 8],
+    ['S', 3, 4], ['S', 2, 6], ['BM', 6], ['Z', 0.6], ['R', 63, 7], ['B', 2, 2, 9], ['ZE'], ['Z', 0.6], ['G', 3, 5],
+    ['B', 3, 1, 5], ['ZE'], ['W', 40, 1.96, 0.55, 3], ['B', 1, 2, 6], ['PI', 2, 1.47, 0.17, 6], ['PI', 2, 2.02, 0.38, 7]
   ]);
   o.end(x + 8);
+  o.boss = 'ours';
   return o;
 }
 
@@ -849,19 +959,18 @@ function buildLevel10() {
   o.speed = 138;
   o.news = ['NOUVEAU : COURANTS MARINS', '+ PHASES BOULE ET WAVE', 'ET MINES FLOTTANTES'];
   const x = o.seq(14, [
-    ['Z', 1.4], ['F', 70, 74, 8], ['B', 2, 1, 8], ['ZE'], ['PH', 9, 2, 4], ['W', 24, 2.9, 4.19, 4], ['MV', 5, 12, 28, 3.42, 3.43, 4], ['Z', 1.4],
-    ['BM', 9], ['S', 2, 7], ['ZE'], ['Z', 0.6], ['S', 2, 9], ['S', 2, 7], ['ZE'], ['PG', 4, 2, 5],
-    ['S', 2, 6], ['MV', 5, 18, 40, 2.8, 2.98, 3], ['PH', 9, 2, 6], ['CP', 8], ['MB', 6, 10, 8, 6],
-    ['BM', 5], ['G', 8, 4], ['BM', 4], ['H', 3], ['BM', 4], ['Z', 0.6], ['BM', 6], ['F', 26, 82, 8],
-    ['ZE'], ['Z', 0.6], ['B', 4, 1, 6], ['F', 60, 74, 6], ['ZE'], ['MV', 5, 24, 28, 2.75, 3.24, 6], ['BM', 3], ['G', 4, 8],
-    ['CP', 8], ['MW', 6, 3, 2, 9, 6],
-    ['B', 2, 2, 6], ['F', 70, 38, 3], ['MV', 7, 24, 20, 3.15, 4.74, 6], ['PH', 6, 2, 6], ['BM', 6], ['MV', 5, 12, 20, 2.93, 3.03, 6], ['PG', 6, 3, 3], ['G', 5, 5],
+    ['Z', 1.4], ['F', 70, 74, 8], ['B', 2, 1, 8], ['ZE'], ['PH', 9, 2, 4], ['W', 24, 2.9, 4.19, 4], ['MV', 5, 12, 28, 3.42, 3.43, 4], ['Z', 1.4], ['BM', 9],
+    ['S', 2, 7], ['ZE'], ['Z', 0.6], ['S', 2, 9], ['S', 2, 7], ['ZE'], ['PG', 4, 2, 5], ['S', 2, 6], ['MV', 5, 18, 40, 2.8, 2.98, 3],
+    ['PH', 9, 2, 6], ['CP', 8],
+    ['MB', 6, 10, 8, 6], ['BM', 5], ['G', 8, 4], ['BM', 4], ['H', 3], ['BM', 4], ['Z', 0.6], ['BM', 6], ['F', 26, 82, 8],
+    ['ZE'], ['Z', 0.6], ['B', 4, 1, 6], ['F', 60, 74, 6], ['ZE'], ['MV', 5, 24, 28, 2.75, 3.24, 6], ['BM', 3], ['G', 4, 8], ['CP', 8],
+    ['MW', 6, 4, 2, 9, 6], ['B', 2, 2, 6], ['F', 70, 38, 3], ['MV', 7, 24, 20, 3.15, 4.74, 6], ['PH', 6, 2, 6], ['BM', 6], ['MV', 5, 12, 20, 2.93, 3.03, 6], ['PG', 6, 3, 3], ['G', 5, 5],
     ['Z', 0.6], ['S', 1, 7], ['S', 1, 6], ['ZE'], ['F', 30, 80, 6], ['CP', 8],
-    ['BM', 3], ['BM', 4], ['MV', 7, 24, 40, 3.12, 1.5, 5], ['G', 3, 6], ['BM', 5], ['Z', 1.4], ['BM', 7], ['BM', 7],
-    ['ZE'], ['F', 26, 38, 3], ['B', 1, 1, 3], ['PH', 7, 2, 4], ['W', 24, 2.8, 0.15, 7], ['CP', 8],
-    ['PH', 9, 0, 4], ['Z', 0.6], ['BM', 5], ['S', 3, 7], ['ZE'], ['B', 4, 2, 5], ['MV', 8, 24, 12, 3.09, 1.04, 3], ['F', 40, 61, 4],
-    ['F', 30, 64, 5], ['G', 6, 3], ['Z', 0.6], ['S', 3, 6], ['BM', 9], ['ZE'], ['Z', 1.4], ['BM', 5],
-    ['F', 60, 51, 9], ['ZE'], ['F', 26, 63, 7]
+    ['BM', 3], ['BM', 5], ['MV', 7, 24, 40, 3.12, 1.5, 5], ['G', 3, 6], ['BM', 5], ['Z', 1.4], ['BM', 7], ['BM', 7], ['ZE'],
+    ['F', 26, 38, 3], ['B', 1, 1, 3], ['PH', 7, 2, 4], ['W', 24, 2.8, 0.15, 7], ['CP', 8],
+    ['PH', 9, 0, 4], ['Z', 0.6], ['BM', 5], ['S', 3, 7], ['ZE'], ['B', 4, 2, 5], ['MV', 8, 24, 12, 3.09, 1.04, 3], ['F', 40, 61, 4], ['F', 30, 64, 5],
+    ['G', 6, 3], ['Z', 0.6], ['S', 3, 6], ['BM', 9], ['ZE'], ['Z', 1.4], ['BM', 5], ['F', 60, 51, 9], ['ZE'],
+    ['F', 26, 63, 7]
   ]);
   o.end(x + 8);
   return o;
@@ -874,17 +983,15 @@ function buildLevel11() {
   o.speed = 152;
   o.news = ['NOUVEAU : COURSE ACCELEREE', '+ LES 4 PHASES : VAISSEAU, WAVE,', 'BOULE ET DINO. TOUT EST PERMIS'];
   const x = o.seq(14, [
-    ['PI', 1, 1.74, 0.79, 6], ['F', 30, 32, 3], ['G', 7, 3], ['W', 40, 2.81, 5.27, 3], ['Z', 1.25], ['F', 60, 90, 7], ['B', 3, 1, 5], ['ZE'],
-    ['S', 3, 5], ['Z', 1.25], ['S', 2, 8], ['BM', 8], ['ZE'], ['W', 24, 3.01, 3.3, 3], ['B', 3, 1, 5], ['R', 66, 7],
-    ['CP', 8], ['MS', 6, 4, 2, 11, 6],
-    ['PI', 1, 2.11, 0.69, 4], ['MV', 5, 18, 12, 2.85, 5.16, 3], ['R', 63, 3], ['H', 3], ['R', 54, 3], ['Z', 1.25], ['BM', 8], ['R', 73, 8],
-    ['ZE'], ['R', 57, 4], ['PG', 7, 1, 5], ['Z', 1.25], ['B', 3, 2, 8], ['B', 4, 2, 8], ['ZE'], ['MV', 5, 12, 28, 3.46, 0.66, 7],
-    ['CP', 8], ['MW', 6, 3, 2, 12, 6],
-    ['PG', 6, 3, 4], ['BM', 5], ['PG', 7, 3, 3], ['R', 86, 4], ['G', 6, 5], ['Z', 1.25], ['F', 40, 49, 7], ['R', 44, 5],
-    ['ZE'], ['R', 87, 5], ['PG', 4, 3, 4], ['W', 16, 1.82, 3.07, 4], ['PG', 6, 2, 8], ['CP', 8], ['MB', 6, 9, 13, 6],
-    ['R', 69, 3], ['PG', 4, 3, 3], ['G', 5, 4], ['PI', 1, 1.76, 0.98, 5], ['PI', 1, 1.55, 0.09, 3], ['Z', 1.25], ['F', 50, 32, 6], ['R', 88, 5],
-    ['ZE'], ['W', 32, 1.83, 4.61, 4], ['W', 16, 1.98, 2.49, 3], ['PI', 2, 1.41, 0.66, 3], ['W', 32, 2.25, 3.09, 8], ['CP', 8], ['MD', 6, 8, 40, 14, 6],
-    ['MV', 7, 18, 40, 2.74, 2.43, 4], ['MV', 6, 18, 28, 2.62, 1.45, 3], ['B', 2, 1, 3], ['PH', 8, 1, 5], ['R', 88, 4], ['PH', 9, 0, 4], ['MV', 8, 6, 12, 2.36, 3.91, 4], ['R', 41, 3],
+    ['PI', 1, 1.74, 0.79, 6], ['F', 30, 32, 3], ['G', 7, 3], ['W', 40, 2.81, 5.27, 3], ['Z', 1.25], ['F', 60, 90, 7], ['B', 3, 1, 5], ['ZE'], ['S', 3, 5],
+    ['Z', 1.25], ['S', 2, 8], ['BM', 8], ['ZE'], ['W', 24, 3.01, 3.3, 3], ['B', 3, 1, 5], ['R', 66, 7], ['CP', 8],
+    ['MS', 6, 4, 2, 11, 6], ['PI', 1, 2.11, 0.69, 4], ['MV', 5, 18, 12, 2.85, 5.16, 3], ['R', 63, 3], ['H', 3], ['R', 54, 3], ['Z', 1.25], ['BM', 8], ['R', 73, 8],
+    ['ZE'], ['R', 57, 4], ['PG', 7, 1, 6], ['Z', 1.25], ['B', 3, 2, 9], ['B', 4, 2, 8], ['ZE'], ['MV', 5, 12, 28, 3.46, 0.66, 7], ['CP', 8],
+    ['MW', 6, 4, 2, 12, 6], ['PG', 6, 3, 4], ['BM', 5], ['PG', 7, 3, 3], ['R', 86, 4], ['G', 6, 5], ['Z', 1.25], ['F', 40, 49, 7], ['R', 44, 5],
+    ['ZE'], ['R', 87, 5], ['PG', 4, 3, 4], ['W', 16, 1.82, 3.07, 4], ['PG', 6, 2, 8], ['CP', 8],
+    ['MB', 6, 9, 13, 6], ['R', 69, 3], ['PG', 4, 3, 3], ['G', 5, 4], ['PI', 1, 1.76, 0.98, 5], ['PI', 1, 1.55, 0.09, 3], ['Z', 1.25], ['F', 50, 32, 6], ['R', 88, 5],
+    ['ZE'], ['W', 32, 1.83, 4.61, 4], ['W', 16, 1.98, 2.49, 3], ['PI', 2, 1.41, 0.66, 3], ['W', 32, 2.25, 3.09, 8], ['CP', 8],
+    ['MD', 6, 8, 40, 14, 6], ['MV', 7, 18, 40, 2.74, 2.43, 4], ['MV', 6, 18, 28, 2.62, 1.45, 3], ['B', 2, 1, 3], ['PH', 8, 1, 5], ['R', 88, 4], ['PH', 9, 0, 4], ['MV', 8, 6, 12, 2.36, 3.91, 4], ['R', 41, 3],
     ['PG', 5, 3, 4], ['PG', 7, 1, 8]
   ]);
   o.end(x + 8);
@@ -898,20 +1005,20 @@ function buildLevel12() {
   o.speed = 156;
   o.news = ['NOUVEAU : PLUS VITE, PLUS DENSE', 'VAISSEAU ET DINO SOUS TERRE'];
   const x = o.seq(14, [
-    ['PI', 3, 1.46, 0.51, 5], ['MV', 6, 6, 40, 3.16, 0.58, 7], ['B', 4, 2, 5], ['MS', 7, 4, 1, 80, 4], ['MV', 7, 24, 40, 2.44, 3.63, 3], ['PI', 1, 2.14, 0.75, 4], ['PH', 9, 0, 4], ['PG', 5, 3, 4],
-    ['R', 71, 7], ['CP', 8],
-    ['PG', 7, 1, 5], ['PH', 9, 2, 3], ['W', 24, 2.45, 0.71, 5], ['H', 3], ['MV', 8, 12, 20, 2.79, 4.87, 5], ['PI', 3, 1.35, 0.07, 5], ['PG', 4, 1, 5], ['PH', 8, 2, 4],
-    ['PI', 1, 1.56, 0.83, 6], ['CP', 8],
-    ['PH', 6, 1, 5], ['PH', 8, 1, 5], ['S', 4, 5], ['PG', 5, 3, 5], ['W', 16, 2.03, 3.62, 5], ['R', 60, 3], ['MV', 6, 12, 12, 2.84, 6.11, 3], ['W', 16, 1.91, 3.03, 3],
-    ['PI', 2, 1.57, 0.02, 8], ['CP', 8],
-    ['MD', 7, 11, 20, 75, 4], ['PG', 4, 1, 3], ['PG', 4, 2, 5], ['PH', 6, 2, 3], ['PG', 4, 2, 4], ['BM', 5], ['B', 4, 1, 4], ['MS', 6, 5, 2, 32, 5],
-    ['W', 16, 2.11, 2.47, 8], ['CP', 8],
-    ['MV', 8, 12, 12, 3.26, 2.17, 3], ['R', 57, 4], ['B', 1, 3, 4], ['MV', 7, 12, 28, 2.91, 2.86, 4], ['MV', 8, 6, 40, 2.34, 2.45, 5], ['MV', 8, 24, 20, 2.35, 4.07, 3], ['R', 58, 3], ['S', 2, 4],
-    ['R', 85, 7], ['CP', 8],
-    ['F', 60, 54, 3], ['PG', 5, 3, 4], ['F', 50, 41, 5], ['PG', 7, 2, 5], ['MD', 7, 11, 20, 67, 4], ['PG', 7, 2, 3], ['F', 60, 64, 5], ['PG', 4, 3, 3],
-    ['G', 6, 6]
+    ['PI', 3, 1.46, 0.51, 5], ['MV', 6, 6, 40, 3.16, 0.58, 7], ['B', 4, 2, 5], ['MS', 7, 4, 1, 80, 4], ['MV', 7, 24, 40, 2.44, 3.63, 3], ['PI', 1, 2.14, 0.75, 4], ['PH', 9, 0, 4], ['PG', 5, 3, 4], ['R', 71, 7],
+    ['CP', 8],
+    ['PG', 7, 1, 5], ['PH', 9, 2, 3], ['W', 24, 2.45, 0.71, 5], ['H', 3], ['MV', 8, 12, 20, 2.79, 4.87, 5], ['PI', 3, 1.35, 0.07, 5], ['PG', 4, 1, 5], ['PH', 8, 2, 4], ['PI', 1, 1.56, 0.83, 6],
+    ['CP', 8],
+    ['PH', 6, 1, 5], ['PH', 8, 1, 5], ['S', 4, 5], ['PG', 5, 3, 5], ['W', 16, 2.03, 3.62, 5], ['R', 60, 3], ['MV', 6, 12, 12, 2.84, 6.11, 3], ['W', 16, 1.91, 3.03, 3], ['PI', 2, 1.57, 0.02, 8],
+    ['CP', 8],
+    ['MD', 7, 11, 20, 75, 4], ['PG', 4, 1, 3], ['PG', 4, 2, 5], ['PH', 6, 2, 3], ['PG', 4, 2, 4], ['BM', 5], ['B', 4, 1, 4], ['MS', 6, 5, 2, 32, 5], ['W', 16, 2.11, 2.47, 8],
+    ['CP', 8],
+    ['MV', 8, 12, 12, 3.26, 2.17, 3], ['R', 57, 8], ['B', 1, 3, 4], ['MV', 7, 12, 28, 2.91, 2.86, 4], ['MV', 8, 6, 40, 2.34, 2.45, 5], ['MV', 8, 24, 20, 2.35, 4.07, 4], ['R', 58, 3], ['S', 2, 4], ['R', 85, 7],
+    ['CP', 8],
+    ['F', 60, 54, 3], ['PG', 5, 3, 4], ['F', 50, 41, 5], ['PG', 7, 2, 5], ['MD', 7, 11, 20, 67, 4], ['PG', 7, 2, 3], ['F', 60, 64, 5], ['PG', 4, 3, 3], ['G', 6, 6]
   ]);
   o.end(x + 8);
+  o.boss = 'taupe';
   return o;
 }
 
@@ -923,18 +1030,18 @@ function buildLevel13() {
   o.speed = 158;
   o.news = ['NOUVEAU : ZONES ET GRAVITE LEGERE', 'BOULE ET WAVE DANS LA VASE'];
   const x = o.seq(14, [
-    ['G', 7, 8], ['BM', 7], ['Z', 1.4], ['BM', 8], ['S', 2, 7], ['ZE'], ['R', 88, 3], ['PG', 5, 2, 3],
-    ['G', 4, 5], ['Z', 1.4], ['BM', 7], ['BM', 5], ['ZE'], ['B', 3, 1, 4], ['G', 5, 6], ['CP', 8],
-    ['MB', 6, 9, 75, 4], ['F', 50, 34, 4], ['G', 8, 3], ['H', 3], ['G', 7, 4], ['Z', 1.4], ['BM', 5], ['F', 26, 54, 6],
-    ['ZE'], ['PI', 2, 1.91, 0.15, 3], ['Z', 0.6], ['B', 3, 1, 6], ['S', 3, 5], ['ZE'], ['B', 2, 1, 7], ['CP', 8],
-    ['F', 40, 37, 5], ['F', 40, 56, 4], ['BM', 3], ['G', 4, 4], ['R', 64, 3], ['Z', 1.4], ['B', 4, 1, 5], ['F', 30, 42, 5],
-    ['ZE'], ['BM', 3], ['B', 5, 2, 3], ['G', 7, 7], ['CP', 8],
-    ['R', 78, 5], ['PG', 5, 3, 5], ['F', 40, 85, 5], ['MV', 7, 24, 20, 2.99, 4.36, 5], ['PG', 6, 2, 3], ['B', 5, 2, 5], ['G', 6, 3], ['W', 16, 3.1, 4.41, 3],
-    ['BM', 7], ['CP', 8],
-    ['MV', 7, 18, 40, 2.81, 4.3, 5], ['MV', 6, 6, 40, 2.43, 3, 3], ['G', 5, 4], ['MV', 7, 24, 28, 3.27, 0.16, 5], ['R', 89, 5], ['PI', 2, 2.19, 0.99, 4], ['Z', 0.6], ['S', 2, 6],
-    ['BM', 7], ['ZE'], ['Z', 1.4], ['F', 50, 82, 7], ['B', 4, 1, 6], ['ZE'], ['MV', 5, 6, 20, 2.53, 4.38, 6], ['CP', 8],
-    ['BM', 4], ['Z', 1.4], ['B', 2, 1, 5], ['F', 40, 80, 8], ['ZE'], ['MV', 7, 24, 40, 2.29, 0.38, 3], ['R', 63, 3], ['MV', 7, 6, 40, 3.12, 3.44, 3],
-    ['MW', 7, 3, 1, 70, 5], ['MW', 5, 4, 1, 84, 4], ['MB', 5, 11, 48, 4], ['G', 6, 7]
+    ['G', 7, 8], ['BM', 7], ['Z', 1.4], ['BM', 8], ['S', 2, 7], ['ZE'], ['R', 88, 3], ['PG', 5, 2, 3], ['G', 4, 5],
+    ['Z', 1.4], ['BM', 7], ['BM', 5], ['ZE'], ['B', 3, 1, 4], ['G', 5, 6], ['CP', 8],
+    ['MB', 6, 9, 75, 4], ['F', 50, 34, 4], ['G', 8, 3], ['H', 3], ['G', 7, 4], ['Z', 1.4], ['BM', 5], ['F', 26, 54, 6], ['ZE'],
+    ['PI', 2, 1.91, 0.15, 3], ['Z', 0.6], ['B', 3, 1, 6], ['S', 3, 5], ['ZE'], ['B', 2, 1, 7], ['CP', 8],
+    ['F', 40, 37, 5], ['F', 40, 56, 4], ['BM', 3], ['G', 4, 4], ['R', 64, 3], ['Z', 1.4], ['B', 4, 1, 5], ['F', 30, 42, 5], ['ZE'],
+    ['BM', 3], ['B', 5, 2, 3], ['G', 7, 7], ['CP', 8],
+    ['R', 78, 5], ['PG', 5, 3, 5], ['F', 40, 85, 5], ['MV', 7, 24, 20, 2.99, 4.36, 5], ['PG', 6, 2, 3], ['B', 5, 2, 5], ['G', 6, 3], ['W', 16, 3.1, 4.41, 3], ['BM', 7],
+    ['CP', 8],
+    ['MV', 7, 18, 40, 2.81, 4.3, 5], ['MV', 6, 6, 40, 2.43, 3, 3], ['G', 5, 4], ['MV', 7, 24, 28, 3.27, 0.16, 5], ['R', 89, 5], ['PI', 2, 2.19, 0.99, 4], ['Z', 0.6], ['S', 2, 6], ['BM', 7],
+    ['ZE'], ['Z', 1.4], ['F', 50, 82, 7], ['B', 4, 1, 6], ['ZE'], ['MV', 5, 6, 20, 2.53, 4.38, 6], ['CP', 8],
+    ['BM', 4], ['Z', 1.4], ['B', 2, 1, 5], ['F', 40, 80, 8], ['ZE'], ['MV', 7, 24, 40, 2.29, 0.38, 3], ['R', 63, 3], ['MV', 7, 6, 40, 3.12, 3.44, 3], ['MW', 7, 4, 1, 70, 5],
+    ['MW', 5, 4, 1, 84, 4], ['MB', 5, 11, 48, 4], ['G', 6, 7]
   ]);
   o.end(x + 8);
   return o;
@@ -947,18 +1054,17 @@ function buildLevel14() {
   o.speed = 162;
   o.news = ['NOUVEAU : VAISSEAU, WAVE ET DINO', 'LE RYTHME S ACCELERE'];
   const x = o.seq(14, [
-    ['W', 24, 2.69, 4.12, 8], ['PG', 4, 1, 6], ['BM', 5], ['MS', 6, 4, 2, 82, 4], ['R', 80, 4], ['MD', 5, 9, 30, 87, 4], ['MD', 6, 10, 30, 27, 5], ['PG', 4, 1, 5],
-    ['PH', 8, 2, 6], ['CP', 8],
-    ['W', 16, 2.59, 1.88, 4], ['PG', 7, 2, 4], ['R', 75, 3], ['H', 3], ['B', 3, 1, 4], ['G', 8, 5], ['BM', 4], ['MS', 5, 4, 2, 88, 4],
-    ['BM', 7], ['CP', 8],
-    ['MS', 7, 4, 2, 87, 5], ['BM', 5], ['PH', 7, 1, 3], ['PG', 6, 3, 3], ['MS', 5, 4, 2, 17, 4], ['PI', 1, 2.08, 0.75, 4], ['BM', 4], ['R', 56, 4],
-    ['MS', 7, 4, 1, 91, 8], ['CP', 8],
-    ['MS', 6, 4, 1, 30, 5], ['MS', 6, 4, 1, 88, 4], ['MW', 5, 4, 2, 66, 4], ['PH', 7, 0, 4], ['G', 6, 5], ['MS', 5, 4, 1, 90, 5], ['PG', 5, 2, 4], ['MW', 6, 4, 2, 13, 5],
-    ['W', 24, 2.7, 1.68, 8], ['CP', 8],
-    ['BM', 3], ['PG', 5, 2, 3], ['BM', 5], ['PG', 6, 2, 3], ['W', 16, 2.15, 0.95, 4], ['PG', 5, 1, 3], ['B', 5, 1, 5], ['PG', 5, 2, 5],
-    ['PI', 2, 1.41, 0.89, 7], ['CP', 8],
-    ['R', 72, 4], ['MS', 5, 4, 1, 20, 4], ['BM', 3], ['BM', 3], ['B', 1, 3, 5], ['R', 54, 5], ['MW', 6, 3, 2, 29, 4], ['PI', 1, 2.05, 0.71, 5],
-    ['W', 40, 2.08, 2.33, 6]
+    ['W', 24, 2.69, 4.12, 8], ['PG', 4, 1, 6], ['BM', 5], ['MS', 6, 4, 2, 82, 4], ['R', 80, 4], ['MD', 5, 9, 30, 87, 4], ['MD', 6, 10, 30, 27, 5], ['PG', 4, 1, 5], ['PH', 8, 2, 6],
+    ['CP', 8],
+    ['W', 16, 2.59, 1.88, 4], ['PG', 7, 2, 4], ['R', 75, 3], ['H', 3], ['B', 3, 1, 4], ['G', 8, 5], ['BM', 4], ['MS', 5, 4, 2, 88, 4], ['BM', 7],
+    ['CP', 8],
+    ['MS', 7, 4, 2, 87, 5], ['BM', 5], ['PH', 7, 1, 4], ['PG', 6, 3, 3], ['MS', 5, 4, 2, 17, 4], ['PI', 1, 2.08, 0.75, 4], ['BM', 4], ['R', 56, 4], ['MS', 7, 4, 1, 91, 8],
+    ['CP', 8],
+    ['MS', 6, 4, 1, 30, 5], ['MS', 6, 4, 1, 88, 4], ['MW', 5, 4, 2, 66, 4], ['PH', 7, 0, 4], ['G', 6, 5], ['MS', 5, 4, 1, 90, 5], ['PG', 5, 2, 4], ['MW', 6, 4, 2, 13, 5], ['W', 24, 2.7, 1.68, 8],
+    ['CP', 8],
+    ['BM', 3], ['PG', 5, 2, 3], ['BM', 5], ['PG', 6, 2, 3], ['W', 16, 2.15, 0.95, 4], ['PG', 5, 1, 3], ['B', 5, 1, 5], ['PG', 5, 2, 5], ['PI', 2, 1.41, 0.89, 7],
+    ['CP', 8],
+    ['R', 72, 4], ['MS', 5, 4, 1, 20, 4], ['BM', 3], ['BM', 7], ['B', 1, 3, 5], ['R', 54, 5], ['MW', 6, 4, 2, 29, 4], ['PI', 1, 2.05, 0.71, 5], ['W', 40, 2.08, 2.33, 6]
   ]);
   o.end(x + 8);
   return o;
@@ -971,14 +1077,15 @@ function buildLevel15() {
   o.speed = 164;
   o.news = ['NOUVEAU : DINO ET BOULE ENCHAINES', 'DES PIEGES DE TOUS COTES'];
   const x = o.seq(14, [
-    ['R', 42, 7], ['BM', 4], ['MD', 8, 9, 30, 11, 4], ['MD', 6, 9, 40, 14, 4], ['B', 1, 1, 2], ['G', 8, 2], ['MV', 8, 18, 12, 2.31, 2.18, 6], ['CP', 8],
+    ['R', 42, 7], ['BM', 4], ['MD', 8, 9, 30, 11, 4], ['MD', 6, 9, 40, 14, 4], ['B', 1, 1, 5], ['G', 8, 3], ['MV', 8, 18, 12, 2.31, 2.18, 6], ['CP', 8],
     ['B', 4, 2, 4], ['MV', 6, 24, 28, 3.46, 4.19, 4], ['MB', 8, 8, 44, 4], ['H', 3], ['PI', 1, 1.53, 0.95, 2], ['BM', 2], ['PG', 6, 1, 7], ['CP', 8],
-    ['PH', 9, 1, 4], ['R', 100, 2], ['MV', 7, 18, 40, 2.15, 2.16, 3], ['S', 4, 2], ['MD', 6, 8, 30, 94, 4], ['PH', 7, 1, 3], ['F', 30, 32, 6], ['CP', 8],
-    ['PG', 7, 3, 3], ['B', 5, 1, 2], ['F', 70, 62, 2], ['BM', 4], ['G', 6, 2], ['R', 62, 3], ['B', 1, 2, 6], ['CP', 8],
+    ['PH', 9, 1, 4], ['R', 100, 4], ['MV', 7, 18, 40, 2.15, 2.16, 3], ['S', 4, 2], ['MD', 6, 8, 30, 94, 4], ['PH', 7, 1, 3], ['F', 30, 32, 6], ['CP', 8],
+    ['PG', 7, 3, 4], ['B', 5, 1, 2], ['F', 70, 62, 2], ['BM', 4], ['G', 6, 3], ['R', 62, 3], ['B', 1, 2, 6], ['CP', 8],
     ['MB', 6, 9, 2, 4], ['MD', 6, 8, 40, 96, 4], ['BM', 2], ['MV', 7, 6, 20, 3.13, 6.02, 4], ['PG', 7, 1, 3], ['MD', 8, 9, 40, 88, 4], ['G', 8, 8], ['CP', 8],
     ['MD', 8, 8, 30, 29, 4], ['F', 50, 59, 2], ['PH', 6, 2, 4], ['BM', 4], ['MD', 6, 8, 40, 23, 4], ['R', 87, 4], ['F', 50, 76, 7]
   ]);
   o.end(x + 8);
+  o.boss = 'idole';
   return o;
 }
 
@@ -989,18 +1096,15 @@ function buildLevel16() {
   o.speed = 168;
   o.news = ['NOUVEAU : WAVES SERREES', 'TOUT VA PLUS VITE'];
   const x = o.seq(14, [
-    ['F', 26, 68, 7], ['W', 32, 2.75, 1.57, 4], ['F', 60, 68, 2], ['MS', 7, 3, 2, 66, 4], ['MV', 7, 18, 28, 2.27, 2.37, 4], ['PH', 7, 0, 2], ['G', 4, 3], ['MV', 7, 6, 20, 2.88, 3.04, 8],
-    ['CP', 8],
-    ['MW', 6, 3, 2, 92, 4], ['Z', 1.25], ['R', 73, 4], ['R', 93, 5], ['ZE'], ['MV', 5, 6, 40, 3.34, 5.8, 2], ['H', 3], ['PG', 5, 2, 3],
-    ['PH', 8, 0, 2], ['BM', 3], ['MW', 5, 3, 2, 55, 6], ['CP', 8],
-    ['MV', 7, 24, 20, 2.56, 6.01, 2], ['R', 73, 4], ['Z', 1.25], ['S', 1, 7], ['S', 1, 4], ['ZE'], ['R', 80, 2], ['MS', 6, 4, 2, 73, 4],
-    ['PI', 2, 1.49, 0.77, 2], ['BM', 3], ['G', 9, 8], ['CP', 8],
-    ['MS', 6, 3, 2, 52, 4], ['Z', 1.25], ['F', 50, 65, 7], ['BM', 7], ['ZE'], ['R', 74, 4], ['Z', 1.25], ['R', 63, 5],
-    ['BM', 4], ['ZE'], ['Z', 1.25], ['F', 26, 34, 6], ['BM', 6], ['ZE'], ['MV', 5, 18, 12, 2.62, 1.21, 4], ['F', 26, 46, 2],
-    ['BM', 8], ['CP', 8],
-    ['MV', 5, 18, 12, 2.77, 0.42, 4], ['F', 30, 67, 2], ['PI', 1, 2.09, 0.84, 4], ['W', 16, 1.99, 1.8, 3], ['PG', 4, 1, 4], ['B', 1, 2, 2], ['PI', 3, 1.84, 0.62, 3], ['MV', 8, 12, 12, 3.25, 4.82, 8],
-    ['CP', 8],
-    ['W', 40, 2.62, 2.19, 3], ['PI', 3, 1.94, 0.09, 4], ['MS', 7, 3, 2, 55, 4], ['MV', 6, 12, 12, 2.58, 2.01, 2], ['W', 40, 3.12, 5.5, 4], ['W', 16, 1.97, 6.16, 4], ['MW', 5, 3, 2, 51, 4], ['BM', 6]
+    ['F', 26, 68, 7], ['W', 32, 2.75, 1.57, 4], ['F', 60, 68, 2], ['MS', 7, 3, 2, 66, 4], ['MV', 7, 18, 28, 2.27, 2.37, 4], ['PH', 7, 0, 2], ['G', 4, 3], ['MV', 7, 6, 20, 2.88, 3.04, 8], ['CP', 8],
+    ['MW', 6, 4, 2, 92, 4], ['Z', 1.25], ['R', 73, 4], ['R', 93, 5], ['ZE'], ['MV', 5, 6, 40, 3.34, 5.8, 2], ['H', 3], ['PG', 5, 2, 3], ['PH', 8, 0, 2],
+    ['BM', 3], ['MW', 5, 4, 2, 55, 6], ['CP', 8],
+    ['MV', 7, 24, 20, 2.56, 6.01, 2], ['R', 73, 4], ['Z', 1.25], ['S', 1, 7], ['S', 1, 4], ['ZE'], ['R', 80, 2], ['MS', 6, 4, 2, 73, 4], ['PI', 2, 1.49, 0.77, 2],
+    ['BM', 3], ['G', 9, 8], ['CP', 8],
+    ['MS', 6, 3, 2, 52, 4], ['Z', 1.25], ['F', 50, 65, 7], ['BM', 7], ['ZE'], ['R', 74, 4], ['Z', 1.25], ['R', 63, 5], ['BM', 4],
+    ['ZE'], ['Z', 1.25], ['F', 26, 34, 6], ['BM', 6], ['ZE'], ['MV', 5, 18, 12, 2.62, 1.21, 4], ['F', 26, 46, 2], ['BM', 8], ['CP', 8],
+    ['MV', 5, 18, 12, 2.77, 0.42, 4], ['F', 30, 67, 2], ['PI', 1, 2.09, 0.84, 4], ['W', 16, 1.99, 1.8, 3], ['PG', 4, 1, 4], ['B', 1, 2, 2], ['PI', 3, 1.84, 0.62, 3], ['MV', 8, 12, 12, 3.25, 4.82, 8], ['CP', 8],
+    ['W', 40, 2.62, 2.19, 3], ['PI', 3, 1.94, 0.09, 4], ['MS', 7, 3, 2, 55, 4], ['MV', 6, 12, 12, 2.58, 2.01, 2], ['W', 40, 3.12, 5.5, 4], ['W', 16, 1.97, 6.16, 4], ['MW', 5, 4, 2, 51, 4], ['BM', 6]
   ]);
   o.end(x + 8);
   return o;
@@ -1013,16 +1117,11 @@ function buildLevel17() {
   o.speed = 170;
   o.news = ['NOUVEAU : PHASES DURES', 'BOULE ET DINO ENCHAINES'];
   const x = o.seq(14, [
-    ['PG', 5, 2, 6], ['PH', 7, 1, 5], ['R', 50, 4], ['PG', 7, 1, 4], ['MB', 5, 8, 6, 4], ['BM', 4], ['MV', 5, 6, 28, 2.88, 4.45, 4], ['PH', 9, 1, 6],
-    ['CP', 8],
-    ['MB', 6, 8, 60, 4], ['B', 2, 1, 3], ['MV', 8, 6, 20, 2.91, 1.28, 2], ['H', 3], ['MD', 6, 8, 40, 48, 4], ['G', 4, 3], ['BM', 3], ['MD', 5, 7, 40, 50, 6],
-    ['CP', 8],
-    ['BM', 3], ['R', 97, 4], ['PH', 6, 0, 2], ['B', 1, 3, 4], ['G', 6, 2], ['F', 26, 61, 2], ['F', 26, 39, 2], ['B', 5, 3, 8],
-    ['CP', 8],
-    ['MS', 6, 3, 2, 33, 4], ['F', 70, 48, 3], ['PI', 3, 2.07, 0.2, 2], ['PI', 2, 2.1, 0.89, 2], ['PI', 2, 1.97, 0.53, 2], ['R', 41, 4], ['MB', 7, 8, 54, 4], ['PG', 7, 3, 8],
-    ['CP', 8],
-    ['R', 43, 3], ['MB', 6, 8, 39, 4], ['MS', 5, 3, 2, 21, 4], ['MV', 6, 24, 20, 2.09, 3.12, 3], ['MV', 5, 18, 40, 2.32, 0.15, 4], ['PI', 3, 1.57, 0.38, 4], ['BM', 3], ['BM', 6],
-    ['CP', 8],
+    ['PG', 5, 2, 6], ['PH', 7, 1, 5], ['R', 50, 4], ['PG', 7, 1, 4], ['MB', 5, 8, 6, 4], ['BM', 4], ['MV', 5, 6, 28, 2.88, 4.45, 4], ['PH', 9, 1, 6], ['CP', 8],
+    ['MB', 6, 8, 60, 4], ['B', 2, 1, 3], ['MV', 8, 6, 20, 2.91, 1.28, 2], ['H', 3], ['MD', 6, 8, 40, 48, 4], ['G', 4, 3], ['BM', 3], ['MD', 5, 7, 40, 50, 6], ['CP', 8],
+    ['BM', 3], ['R', 97, 4], ['PH', 6, 0, 2], ['B', 1, 3, 4], ['G', 6, 2], ['F', 26, 61, 2], ['F', 26, 39, 6], ['B', 5, 3, 8], ['CP', 8],
+    ['MS', 6, 3, 2, 33, 4], ['F', 70, 48, 3], ['PI', 3, 2.07, 0.2, 2], ['PI', 2, 2.1, 0.89, 2], ['PI', 2, 1.97, 0.53, 2], ['R', 41, 4], ['MB', 7, 8, 54, 4], ['PG', 7, 3, 8], ['CP', 8],
+    ['R', 43, 3], ['MB', 6, 8, 39, 4], ['MS', 5, 3, 2, 21, 4], ['MV', 6, 24, 20, 2.09, 3.12, 3], ['MV', 5, 18, 40, 2.32, 0.15, 4], ['PI', 3, 1.57, 0.38, 4], ['BM', 3], ['BM', 6], ['CP', 8],
     ['MV', 6, 12, 28, 3.02, 0.11, 2], ['PI', 2, 1.86, 0.36, 2], ['MD', 7, 8, 40, 37, 4], ['PI', 2, 2.01, 0.37, 2], ['G', 4, 3], ['G', 6, 2], ['B', 3, 2, 2], ['R', 42, 6]
   ]);
   o.end(x + 8);
@@ -1036,20 +1135,17 @@ function buildLevel18() {
   o.speed = 172;
   o.news = ['NOUVEAU : LES 4 PHASES ENSEMBLE', 'AUCUN REPIT'];
   const x = o.seq(14, [
-    ['MV', 6, 12, 40, 2.25, 0.69, 5], ['PI', 3, 1.87, 0.7, 5], ['F', 40, 90, 4], ['B', 1, 1, 3], ['G', 4, 3], ['MB', 5, 9, 32, 4], ['MS', 5, 3, 3, 17, 4], ['BM', 7],
-    ['CP', 8],
-    ['PI', 1, 1.66, 0.77, 4], ['G', 6, 2], ['B', 1, 1, 3], ['H', 3], ['PH', 8, 1, 2], ['MD', 6, 7, 40, 62, 4], ['MV', 5, 12, 28, 2.74, 1.96, 2], ['MB', 7, 9, 9, 7],
-    ['CP', 8],
-    ['F', 26, 90, 3], ['MV', 7, 24, 12, 2.16, 0.23, 3], ['Z', 1.25], ['R', 48, 6], ['R', 59, 4], ['ZE'], ['B', 2, 2, 2], ['W', 16, 2.58, 2.98, 4],
-    ['MS', 5, 3, 2, 95, 4], ['PI', 1, 1.61, 0.03, 2], ['G', 5, 8], ['CP', 8],
-    ['MV', 8, 24, 12, 2.06, 0.51, 3], ['F', 60, 81, 3], ['PI', 1, 1.95, 0.69, 3], ['PI', 3, 1.69, 0.97, 2], ['PI', 1, 2.08, 0.14, 4], ['B', 2, 2, 3], ['B', 4, 1, 2], ['MB', 7, 9, 78, 6],
-    ['CP', 8],
-    ['MV', 7, 24, 28, 2.04, 1.17, 3], ['R', 55, 3], ['MS', 5, 3, 2, 71, 4], ['PI', 1, 1.54, 0.3, 3], ['W', 40, 1.92, 6.12, 2], ['MB', 5, 9, 91, 4], ['PH', 9, 0, 2], ['PI', 3, 1.46, 0.81, 6],
-    ['CP', 8],
-    ['MV', 5, 6, 12, 3.18, 2.71, 4], ['PI', 2, 1.84, 0.53, 2], ['Z', 1.25], ['F', 40, 79, 7], ['S', 1, 6], ['ZE'], ['MW', 5, 2, 3, 60, 4], ['PI', 2, 1.79, 0.71, 3],
-    ['MD', 7, 7, 50, 71, 4], ['MW', 7, 3, 3, 99, 4], ['B', 4, 1, 6]
+    ['MV', 6, 12, 40, 2.25, 0.69, 5], ['PI', 3, 1.87, 0.7, 5], ['F', 40, 90, 4], ['B', 1, 1, 3], ['G', 4, 3], ['MB', 5, 9, 32, 4], ['MS', 5, 3, 3, 17, 4], ['BM', 7], ['CP', 8],
+    ['PI', 1, 1.66, 0.77, 4], ['G', 6, 2], ['B', 1, 1, 3], ['H', 3], ['PH', 8, 1, 2], ['MD', 6, 7, 40, 62, 4], ['MV', 5, 12, 28, 2.74, 1.96, 2], ['MB', 7, 9, 9, 7], ['CP', 8],
+    ['F', 26, 90, 3], ['MV', 7, 24, 12, 2.16, 0.23, 3], ['Z', 1.25], ['R', 48, 6], ['R', 59, 4], ['ZE'], ['B', 2, 2, 2], ['W', 16, 2.58, 2.98, 4], ['MS', 5, 3, 2, 95, 4],
+    ['PI', 1, 1.61, 0.03, 2], ['G', 5, 8], ['CP', 8],
+    ['MV', 8, 24, 12, 2.06, 0.51, 3], ['F', 60, 81, 3], ['PI', 1, 1.95, 0.69, 3], ['PI', 3, 1.69, 0.97, 4], ['PI', 1, 2.08, 0.14, 4], ['B', 2, 2, 3], ['B', 4, 1, 2], ['MB', 7, 9, 78, 6], ['CP', 10],
+    ['MV', 7, 24, 28, 2.04, 1.17, 3], ['R', 55, 3], ['MS', 5, 3, 2, 71, 4], ['PI', 1, 1.54, 0.3, 3], ['W', 40, 1.92, 6.12, 2], ['MB', 5, 9, 91, 4], ['PH', 9, 0, 2], ['PI', 3, 1.46, 0.81, 6], ['CP', 8],
+    ['MV', 5, 6, 12, 3.18, 2.71, 4], ['PI', 2, 1.84, 0.53, 2], ['Z', 1.25], ['F', 40, 79, 7], ['S', 1, 6], ['ZE'], ['MW', 5, 4, 3, 60, 4], ['PI', 2, 1.79, 0.71, 3], ['MD', 7, 7, 50, 71, 4],
+    ['MW', 7, 4, 3, 99, 4], ['B', 4, 1, 6]
   ]);
   o.end(x + 8);
+  o.boss = 'dragon';
   return o;
 }
 
@@ -1060,17 +1156,12 @@ function buildLevel19() {
   o.speed = 174;
   o.news = ['NOUVEAU : VAISSEAUX ET WAVES SERRES', 'LA VITESSE MONTE ENCORE'];
   const x = o.seq(14, [
-    ['PI', 2, 1.7, 0.24, 4], ['W', 32, 2.92, 4.89, 6], ['PG', 6, 1, 3], ['B', 5, 1, 2], ['PI', 3, 2.03, 0.66, 4], ['PI', 3, 1.85, 0.6, 4], ['W', 16, 2.22, 5.21, 2], ['F', 30, 55, 7],
-    ['CP', 8],
-    ['MV', 6, 12, 40, 2.64, 1.33, 2], ['MW', 6, 2, 2, 71, 4], ['PI', 3, 1.36, 0.24, 2], ['H', 3], ['W', 24, 2.72, 0.37, 2], ['MV', 5, 24, 40, 2.6, 2.13, 2], ['G', 9, 3], ['F', 70, 54, 6],
-    ['CP', 8],
-    ['PI', 3, 1.5, 0.3, 2], ['PI', 3, 1.39, 0.94, 2], ['MV', 8, 6, 40, 2.37, 3.04, 3], ['PI', 2, 1.64, 0.13, 3], ['PH', 8, 0, 2], ['MW', 6, 2, 3, 36, 4], ['PI', 1, 1.51, 0.61, 2], ['PG', 6, 1, 8],
-    ['CP', 8],
-    ['PG', 5, 3, 4], ['R', 40, 4], ['G', 4, 2], ['PG', 4, 1, 3], ['PI', 3, 1.8, 0.5, 4], ['MW', 5, 2, 2, 1, 4], ['PI', 2, 1.39, 0.11, 3], ['BM', 7],
-    ['CP', 8],
-    ['PG', 4, 3, 4], ['BM', 4], ['PG', 4, 2, 2], ['R', 87, 2], ['PG', 7, 3, 3], ['R', 61, 3], ['R', 80, 4], ['W', 24, 1.81, 3.18, 8],
-    ['CP', 8],
-    ['PH', 7, 2, 2], ['MW', 7, 2, 2, 54, 4], ['G', 5, 4], ['PG', 4, 1, 3], ['MS', 7, 3, 2, 49, 4], ['MS', 6, 3, 2, 90, 4], ['MS', 5, 3, 2, 22, 4], ['PH', 8, 1, 8]
+    ['PI', 2, 1.7, 0.24, 4], ['W', 32, 2.92, 4.89, 6], ['PG', 6, 1, 3], ['B', 5, 1, 2], ['PI', 3, 2.03, 0.66, 4], ['PI', 3, 1.85, 0.6, 4], ['W', 16, 2.22, 5.21, 2], ['F', 30, 55, 7], ['CP', 8],
+    ['MV', 6, 12, 40, 2.64, 1.33, 2], ['MW', 6, 3, 2, 71, 4], ['PI', 3, 1.36, 0.24, 2], ['H', 3], ['W', 24, 2.72, 0.37, 2], ['MV', 5, 24, 40, 2.6, 2.13, 2], ['G', 9, 3], ['F', 70, 54, 6], ['CP', 8],
+    ['PI', 3, 1.5, 0.3, 2], ['PI', 3, 1.39, 0.94, 2], ['MV', 8, 6, 40, 2.37, 3.04, 5], ['PI', 2, 1.64, 0.13, 3], ['PH', 8, 0, 2], ['MW', 6, 3, 3, 36, 4], ['PI', 1, 1.51, 0.61, 2], ['PG', 6, 1, 8], ['CP', 8],
+    ['PG', 5, 3, 4], ['R', 40, 4], ['G', 4, 2], ['PG', 4, 1, 3], ['PI', 3, 1.8, 0.5, 4], ['MW', 5, 3, 2, 1, 4], ['PI', 2, 1.39, 0.11, 3], ['BM', 7], ['CP', 8],
+    ['PG', 4, 3, 4], ['BM', 4], ['PG', 4, 2, 2], ['R', 87, 2], ['PG', 7, 3, 3], ['R', 61, 3], ['R', 80, 4], ['W', 24, 1.81, 3.18, 8], ['CP', 8],
+    ['PH', 7, 2, 2], ['MW', 7, 3, 2, 54, 4], ['G', 5, 4], ['PG', 4, 1, 3], ['MS', 7, 3, 2, 49, 4], ['MS', 6, 3, 2, 90, 4], ['MS', 5, 3, 2, 22, 4], ['PH', 8, 1, 8]
   ]);
   o.end(x + 8);
   return o;
@@ -1083,18 +1174,16 @@ function buildLevel20() {
   o.speed = 178;
   o.news = ['NOUVEAU : TOUTES LES PHASES, SERREES', 'LE VIDE NE PARDONNE PAS'];
   const x = o.seq(14, [
-    ['F', 26, 90, 7], ['R', 59, 5], ['F', 50, 56, 4], ['MV', 8, 18, 28, 3.2, 0.44, 2], ['MD', 5, 7, 50, 4, 4], ['Z', 1.25], ['BM', 5], ['BM', 4],
-    ['ZE'], ['MD', 6, 7, 50, 54, 4], ['MW', 5, 2, 3, 57, 8], ['CP', 8],
-    ['R', 50, 3], ['BM', 3], ['BM', 3], ['H', 3], ['Z', 1.25], ['R', 97, 5], ['BM', 7], ['ZE'],
-    ['BM', 4], ['MV', 6, 6, 28, 3.34, 2.79, 3], ['BM', 7], ['CP', 8],
-    ['G', 6, 3], ['G', 7, 4], ['MV', 8, 6, 20, 3.34, 4.38, 2], ['F', 50, 36, 4], ['Z', 1.25], ['B', 2, 1, 5], ['R', 91, 7], ['ZE'],
-    ['PG', 7, 3, 3], ['PG', 5, 3, 2], ['W', 16, 2.57, 4.57, 8], ['CP', 8],
-    ['MB', 7, 8, 33, 4], ['R', 86, 4], ['MB', 7, 8, 81, 4], ['MB', 7, 8, 77, 4], ['MV', 7, 24, 12, 2.15, 2.01, 2], ['MV', 6, 6, 20, 2.35, 0.68, 3], ['BM', 2], ['R', 89, 8],
-    ['CP', 8],
-    ['MW', 7, 3, 3, 88, 4], ['BM', 4], ['MW', 7, 2, 3, 39, 4], ['F', 70, 47, 3], ['BM', 4], ['W', 32, 3.11, 5.01, 2], ['G', 4, 2], ['MW', 7, 3, 3, 71, 6],
-    ['CP', 8],
-    ['MB', 7, 8, 26, 4], ['Z', 1.25], ['F', 60, 88, 5], ['B', 5, 3, 5], ['ZE'], ['MB', 5, 8, 28, 4], ['R', 88, 4], ['MB', 5, 8, 49, 4],
-    ['MS', 5, 3, 3, 68, 4], ['MS', 6, 3, 3, 20, 4], ['W', 40, 2.59, 3.06, 8]
+    ['F', 26, 90, 7], ['R', 59, 5], ['F', 50, 56, 4], ['MV', 8, 18, 28, 3.2, 0.44, 2], ['MD', 5, 7, 50, 4, 4], ['Z', 1.25], ['BM', 5], ['BM', 4], ['ZE'],
+    ['MD', 6, 7, 50, 54, 4], ['MW', 5, 3, 3, 57, 8], ['CP', 8],
+    ['R', 50, 3], ['BM', 3], ['BM', 3], ['H', 3], ['Z', 1.25], ['R', 97, 5], ['BM', 7], ['ZE'], ['BM', 4],
+    ['MV', 6, 6, 28, 3.34, 2.79, 3], ['BM', 7], ['CP', 8],
+    ['G', 6, 3], ['G', 7, 4], ['MV', 8, 6, 20, 3.34, 4.38, 2], ['F', 50, 36, 4], ['Z', 1.25], ['B', 2, 1, 5], ['R', 91, 7], ['ZE'], ['PG', 7, 3, 3],
+    ['PG', 5, 3, 2], ['W', 16, 2.57, 4.57, 8], ['CP', 8],
+    ['MB', 7, 8, 33, 4], ['R', 86, 4], ['MB', 7, 8, 81, 4], ['MB', 7, 8, 77, 4], ['MV', 7, 24, 12, 2.15, 2.01, 2], ['MV', 6, 6, 20, 2.35, 0.68, 3], ['BM', 2], ['R', 89, 8], ['CP', 8],
+    ['MW', 7, 3, 3, 88, 4], ['BM', 4], ['MW', 7, 4, 3, 39, 4], ['F', 70, 47, 3], ['BM', 4], ['W', 32, 3.11, 5.01, 2], ['G', 4, 2], ['MW', 7, 4, 3, 71, 6], ['CP', 8],
+    ['MB', 7, 8, 26, 4], ['Z', 1.25], ['F', 60, 88, 5], ['B', 5, 3, 5], ['ZE'], ['MB', 5, 8, 28, 4], ['R', 88, 4], ['MB', 5, 8, 49, 4], ['MS', 5, 3, 3, 68, 4],
+    ['MS', 6, 3, 3, 20, 4], ['W', 40, 2.59, 3.06, 8]
   ]);
   o.end(x + 8);
   return o;
@@ -1109,12 +1198,13 @@ function buildLevel21() {
   const x = o.seq(14, [
     ['MV', 7, 18, 28, 3.34, 5.26, 4], ['F', 40, 75, 3], ['R', 78, 2], ['R', 71, 2], ['F', 60, 42, 2], ['MD', 7, 7, 60, 24, 8], ['CP', 8],
     ['F', 60, 77, 2], ['MD', 6, 7, 60, 60, 4], ['PG', 7, 1, 3], ['H', 3], ['R', 82, 2], ['PG', 7, 2, 7], ['CP', 8],
-    ['MS', 6, 3, 3, 64, 4], ['MW', 7, 2, 3, 68, 4], ['PG', 6, 3, 2], ['MB', 6, 8, 99, 4], ['MW', 5, 2, 3, 22, 4], ['PG', 7, 1, 6], ['CP', 8],
-    ['MW', 7, 2, 3, 88, 4], ['MB', 6, 8, 26, 4], ['BM', 2], ['MB', 5, 8, 61, 4], ['MD', 5, 7, 60, 77, 4], ['MV', 6, 12, 20, 3.36, 2.41, 6], ['CP', 8],
-    ['B', 4, 1, 2], ['B', 1, 3, 3], ['MW', 5, 2, 3, 64, 4], ['PG', 4, 1, 2], ['MW', 7, 2, 3, 55, 4], ['MW', 5, 2, 3, 10, 6], ['CP', 8],
-    ['MV', 7, 18, 20, 3.31, 4.21, 2], ['MW', 5, 2, 3, 86, 4], ['R', 98, 3], ['MS', 5, 3, 3, 33, 4], ['MS', 5, 3, 3, 89, 4], ['G', 5, 8]
+    ['MS', 6, 3, 3, 64, 4], ['MW', 7, 4, 3, 68, 4], ['PG', 6, 3, 2], ['MB', 6, 8, 99, 4], ['MW', 5, 4, 3, 22, 4], ['PG', 7, 1, 6], ['CP', 8],
+    ['MW', 7, 4, 3, 88, 4], ['MB', 6, 8, 26, 4], ['BM', 2], ['MB', 5, 8, 61, 4], ['MD', 5, 7, 60, 77, 4], ['MV', 6, 12, 20, 3.36, 2.41, 6], ['CP', 8],
+    ['B', 4, 1, 2], ['B', 1, 3, 3], ['MW', 5, 4, 3, 68, 4], ['PG', 4, 1, 2], ['MW', 7, 3, 3, 55, 4], ['MW', 5, 3, 3, 10, 6], ['CP', 8],
+    ['MV', 7, 18, 20, 3.31, 4.21, 2], ['MW', 5, 4, 3, 86, 4], ['R', 98, 3], ['MS', 5, 3, 3, 33, 4], ['MS', 5, 3, 3, 89, 4], ['G', 5, 8]
   ]);
   o.end(x + 8);
+  o.boss = 'demon';
   return o;
 }
 
@@ -1125,16 +1215,11 @@ function buildLevel22() {
   o.speed = 187;
   o.news = ['LE TEMPS EST COMPTE', 'BOULE ET PISTONS EN CADENCE'];
   const x = o.seq(14, [
-    ['PI', 2, 1.32, 0.3, 6], ['W', 16, 2.15, 4.95, 6], ['R', 71, 1], ['R', 99, 2], ['MD', 7, 7, 50, 78, 4], ['PI', 2, 2.13, 0.56, 4], ['B', 3, 1, 4], ['B', 2, 2, 6],
-    ['CP', 8],
-    ['BM', 2], ['MD', 8, 7, 60, 19, 4], ['MV', 7, 12, 40, 2.03, 5.4, 1], ['H', 3], ['BM', 4], ['PH', 6, 2, 3], ['MD', 6, 7, 60, 97, 4], ['PG', 6, 1, 6],
-    ['CP', 8],
-    ['MV', 6, 12, 12, 2.58, 4.75, 4], ['R', 97, 3], ['MV', 7, 6, 20, 2.17, 2.27, 2], ['MB', 7, 8, 58, 4], ['PI', 3, 1.38, 1, 3], ['R', 89, 4], ['BM', 1], ['MV', 6, 12, 40, 2.61, 4.45, 6],
-    ['CP', 8],
-    ['G', 5, 1], ['PI', 3, 2.03, 0.5, 1], ['PG', 6, 3, 2], ['MD', 7, 7, 60, 64, 4], ['PI', 2, 2.03, 0.8, 1], ['PH', 9, 1, 4], ['R', 90, 1], ['PG', 7, 3, 6],
-    ['CP', 8],
-    ['PG', 4, 1, 3], ['W', 16, 2.4, 3.11, 2], ['PG', 5, 2, 3], ['B', 3, 1, 3], ['R', 70, 2], ['PH', 7, 1, 3], ['MB', 7, 8, 31, 4], ['B', 3, 1, 7],
-    ['CP', 8],
+    ['PI', 2, 1.32, 0.3, 6], ['W', 16, 2.15, 4.95, 6], ['R', 71, 1], ['R', 99, 2], ['MD', 7, 7, 50, 78, 4], ['PI', 2, 2.13, 0.56, 4], ['B', 3, 1, 4], ['B', 2, 2, 6], ['CP', 8],
+    ['BM', 2], ['MD', 8, 7, 60, 19, 4], ['MV', 7, 12, 40, 2.03, 5.4, 1], ['H', 3], ['BM', 4], ['PH', 6, 2, 3], ['MD', 6, 7, 60, 97, 4], ['PG', 6, 1, 6], ['CP', 8],
+    ['MV', 6, 12, 12, 2.58, 4.75, 4], ['R', 97, 3], ['MV', 7, 6, 20, 2.17, 2.27, 2], ['MB', 7, 8, 58, 4], ['PI', 3, 1.38, 1, 3], ['R', 89, 4], ['BM', 1], ['MV', 6, 12, 40, 2.61, 4.45, 6], ['CP', 8],
+    ['G', 5, 1], ['PI', 3, 2.03, 0.5, 2], ['PG', 6, 3, 2], ['MD', 7, 7, 60, 64, 4], ['PI', 2, 2.03, 0.8, 1], ['PH', 9, 1, 4], ['R', 90, 1], ['PG', 7, 3, 6], ['CP', 8],
+    ['PG', 4, 1, 3], ['W', 16, 2.4, 3.11, 2], ['PG', 5, 2, 3], ['B', 3, 1, 3], ['R', 70, 2], ['PH', 7, 1, 3], ['MB', 7, 8, 31, 4], ['B', 3, 1, 7], ['CP', 8],
     ['BM', 3], ['W', 32, 3.17, 4.68, 3], ['F', 70, 56, 4], ['PH', 9, 0, 3], ['MB', 8, 6, 11, 4], ['MV', 5, 6, 20, 2.56, 4.09, 3], ['PG', 5, 3, 2], ['MV', 8, 18, 20, 3.31, 2.94, 6]
   ]);
   o.end(x + 8);
@@ -1148,18 +1233,16 @@ function buildLevel23() {
   o.speed = 190;
   o.news = ['VAISSEAU ET WAVE TOXIQUES', 'GARE AUX BOMBES'];
   const x = o.seq(14, [
-    ['BM', 4], ['PG', 5, 1, 5], ['BM', 2], ['R', 65, 2], ['G', 6, 3], ['F', 40, 62, 3], ['Z', 1.2], ['S', 3, 5],
-    ['R', 81, 3], ['ZE'], ['R', 50, 6], ['CP', 8],
-    ['PI', 2, 1.3, 0.3, 3], ['B', 2, 3, 2], ['R', 53, 1], ['H', 3], ['MV', 8, 12, 28, 2.77, 5.09, 2], ['B', 4, 1, 3], ['G', 5, 2], ['MW', 6, 2, 3, 61, 8],
-    ['CP', 8],
-    ['MS', 7, 3, 3, 16, 4], ['F', 26, 77, 3], ['G', 4, 1], ['F', 50, 39, 2], ['PI', 3, 1.82, 0.78, 2], ['F', 70, 90, 2], ['Z', 1.2], ['B', 5, 1, 4],
-    ['R', 81, 6], ['ZE'], ['F', 60, 61, 6], ['CP', 8],
-    ['R', 83, 1], ['PI', 1, 1.91, 0.47, 3], ['MW', 6, 2, 3, 45, 4], ['MV', 5, 18, 20, 2.34, 2.3, 1], ['BM', 2], ['MV', 7, 18, 28, 2.77, 2.65, 2], ['W', 40, 2.53, 4.57, 3], ['W', 24, 2.38, 0.13, 6],
-    ['CP', 8],
-    ['MW', 6, 2, 3, 53, 4], ['MV', 7, 24, 12, 2.39, 2.27, 2], ['R', 41, 2], ['PG', 7, 3, 3], ['Z', 1.2], ['S', 4, 5], ['S', 2, 4], ['ZE'],
-    ['BM', 1], ['BM', 3], ['R', 75, 6], ['CP', 8],
-    ['G', 9, 2], ['R', 43, 2], ['BM', 2], ['PI', 2, 1.97, 0.77, 2], ['Z', 1.2], ['F', 40, 42, 6], ['S', 1, 5], ['ZE'],
-    ['MS', 8, 3, 3, 26, 4], ['MS', 8, 3, 3, 73, 4], ['R', 64, 8]
+    ['BM', 4], ['PG', 5, 1, 5], ['BM', 2], ['R', 65, 2], ['G', 6, 3], ['F', 40, 62, 3], ['Z', 1.2], ['S', 3, 5], ['R', 81, 3],
+    ['ZE'], ['R', 50, 6], ['CP', 8],
+    ['PI', 2, 1.3, 0.3, 3], ['B', 2, 3, 2], ['R', 53, 1], ['H', 3], ['MV', 8, 12, 28, 2.77, 5.09, 2], ['B', 4, 1, 3], ['G', 5, 2], ['MW', 6, 4, 3, 61, 8], ['CP', 8],
+    ['MS', 7, 3, 3, 16, 4], ['F', 26, 77, 3], ['G', 4, 1], ['F', 50, 39, 2], ['PI', 3, 1.82, 0.78, 2], ['F', 70, 90, 2], ['Z', 1.2], ['B', 5, 1, 4], ['R', 81, 6],
+    ['ZE'], ['F', 60, 61, 6], ['CP', 8],
+    ['R', 83, 1], ['PI', 1, 1.91, 0.47, 3], ['MW', 6, 4, 3, 45, 4], ['MV', 5, 18, 20, 2.34, 2.3, 1], ['BM', 2], ['MV', 7, 18, 28, 2.77, 2.65, 2], ['W', 40, 2.53, 4.57, 3], ['W', 24, 2.38, 0.13, 6], ['CP', 8],
+    ['MW', 6, 4, 3, 53, 4], ['MV', 7, 24, 12, 2.39, 2.27, 2], ['R', 41, 2], ['PG', 7, 3, 4], ['Z', 1.2], ['S', 4, 5], ['S', 2, 4], ['ZE'], ['BM', 1],
+    ['BM', 3], ['R', 75, 6], ['CP', 8],
+    ['G', 9, 2], ['R', 43, 2], ['BM', 2], ['PI', 2, 1.97, 0.77, 2], ['Z', 1.2], ['F', 40, 42, 6], ['S', 1, 5], ['ZE'], ['MS', 8, 3, 3, 26, 4],
+    ['MS', 8, 3, 3, 73, 4], ['R', 64, 8]
   ]);
   o.end(x + 8);
   return o;
@@ -1172,19 +1255,15 @@ function buildLevel24() {
   o.speed = 193;
   o.news = ['BEAU MAIS SANS PITIE', 'DINO ET WAVE A TOUTE ALLURE'];
   const x = o.seq(14, [
-    ['F', 40, 90, 1], ['MV', 8, 6, 28, 2.54, 5.02, 2], ['MW', 8, 2, 3, 85, 4], ['G', 4, 2], ['R', 67, 1], ['PI', 3, 2.09, 0.08, 1], ['F', 60, 65, 1], ['W', 32, 3.05, 4.83, 6],
-    ['CP', 8],
-    ['F', 30, 33, 1], ['PI', 3, 1.63, 0.55, 1], ['G', 6, 1], ['H', 3], ['PI', 3, 1.58, 0.45, 1], ['MW', 8, 2, 3, 59, 4], ['R', 97, 1], ['F', 30, 56, 6],
-    ['CP', 8],
-    ['PH', 7, 2, 1], ['G', 7, 1], ['R', 59, 1], ['W', 24, 3.16, 0.38, 1], ['B', 3, 2, 1], ['R', 44, 2], ['MD', 7, 6, 50, 26, 4], ['B', 3, 1, 6],
-    ['CP', 8],
-    ['F', 70, 48, 1], ['MD', 8, 6, 50, 20, 4], ['W', 32, 1.97, 3.37, 2], ['G', 4, 1], ['BM', 1], ['PH', 6, 2, 1], ['BM', 1], ['F', 30, 58, 6],
-    ['CP', 8],
-    ['MD', 9, 6, 50, 6, 4], ['W', 24, 2.09, 1.51, 2], ['W', 16, 1.93, 3.43, 1], ['MD', 7, 7, 50, 94, 4], ['F', 26, 39, 1], ['PI', 3, 1.36, 0.94, 3], ['PG', 6, 1, 2], ['F', 40, 49, 6],
-    ['CP', 8],
-    ['R', 100, 1], ['MV', 6, 6, 20, 3.01, 2.57, 3], ['G', 6, 1], ['R', 71, 2], ['PH', 9, 0, 1], ['PI', 1, 2.01, 0.29, 2], ['MW', 7, 2, 3, 93, 4], ['W', 16, 2.7, 3, 2]
+    ['F', 40, 90, 1], ['MV', 8, 6, 28, 2.54, 5.02, 2], ['MW', 8, 3, 3, 85, 4], ['G', 4, 2], ['R', 67, 1], ['PI', 3, 2.09, 0.08, 1], ['F', 60, 65, 1], ['W', 32, 3.05, 4.83, 6], ['CP', 8],
+    ['F', 30, 33, 1], ['PI', 3, 1.63, 0.55, 3], ['G', 6, 1], ['H', 3], ['PI', 3, 1.58, 0.45, 1], ['MW', 8, 3, 3, 59, 4], ['R', 97, 1], ['F', 30, 56, 6], ['CP', 8],
+    ['PH', 7, 2, 1], ['G', 7, 1], ['R', 59, 1], ['W', 24, 3.16, 0.38, 1], ['B', 3, 2, 1], ['R', 44, 2], ['MD', 7, 6, 50, 26, 4], ['B', 3, 1, 6], ['CP', 8],
+    ['F', 70, 48, 1], ['MD', 8, 6, 50, 20, 4], ['W', 32, 1.97, 3.37, 2], ['G', 4, 1], ['BM', 1], ['PH', 6, 2, 1], ['BM', 1], ['F', 30, 58, 6], ['CP', 8],
+    ['MD', 9, 6, 50, 6, 4], ['W', 24, 2.09, 1.51, 2], ['W', 16, 1.93, 3.43, 1], ['MD', 7, 7, 50, 94, 4], ['F', 26, 39, 1], ['PI', 3, 1.36, 0.94, 3], ['PG', 6, 1, 2], ['F', 40, 49, 6], ['CP', 8],
+    ['R', 100, 1], ['MV', 6, 6, 20, 3.01, 2.57, 3], ['G', 6, 1], ['R', 71, 2], ['PH', 9, 0, 1], ['PI', 1, 2.01, 0.29, 2], ['MW', 7, 3, 3, 93, 4], ['W', 16, 2.7, 3, 2]
   ]);
   o.end(x + 8);
+  o.boss = 'ninja';
   return o;
 }
 
@@ -1195,13 +1274,13 @@ function buildLevel25() {
   o.speed = 196;
   o.news = ['7 SECTIONS SANS PAUSE', 'BOULE ET VAISSEAU SERRES'];
   const x = o.seq(14, [
-    ['R', 73, 3], ['PI', 3, 1.47, 0.68, 4], ['F', 30, 30, 1], ['W', 24, 1.82, 6.05, 1], ['MB', 9, 7, 86, 4], ['MW', 7, 2, 3, 25, 4], ['BM', 6], ['CP', 8],
-    ['BM', 3], ['W', 40, 1.82, 3.81, 2], ['R', 88, 1], ['H', 3], ['BM', 2], ['MB', 8, 7, 77, 4], ['MW', 7, 2, 3, 31, 7], ['CP', 8],
-    ['MS', 8, 3, 3, 82, 4], ['MS', 7, 3, 3, 83, 4], ['W', 24, 2.57, 4.88, 1], ['MV', 6, 24, 20, 2.19, 3.32, 2], ['F', 40, 31, 2], ['MW', 9, 2, 3, 89, 4], ['MB', 8, 7, 8, 7], ['CP', 8],
+    ['R', 73, 3], ['PI', 3, 1.47, 0.68, 4], ['F', 30, 30, 1], ['W', 24, 1.82, 6.05, 1], ['MB', 9, 7, 86, 4], ['MW', 7, 3, 3, 25, 4], ['BM', 6], ['CP', 8],
+    ['BM', 3], ['W', 40, 1.82, 3.81, 2], ['R', 88, 1], ['H', 3], ['BM', 2], ['MB', 8, 7, 77, 4], ['MW', 7, 3, 3, 31, 7], ['CP', 8],
+    ['MS', 8, 3, 3, 82, 4], ['MS', 7, 3, 3, 83, 4], ['W', 24, 2.57, 4.88, 1], ['MV', 6, 24, 20, 2.19, 3.32, 2], ['F', 40, 31, 2], ['MW', 9, 3, 3, 89, 4], ['MB', 8, 7, 8, 7], ['CP', 8],
     ['R', 79, 2], ['W', 16, 1.96, 3.06, 1], ['PI', 3, 1.93, 0.8, 2], ['MV', 6, 24, 20, 2.36, 3.6, 3], ['BM', 2], ['G', 6, 2], ['BM', 6], ['CP', 8],
-    ['MW', 9, 2, 3, 39, 4], ['W', 16, 2.77, 2.69, 3], ['MV', 6, 6, 20, 3.28, 5.86, 1], ['MS', 7, 3, 3, 30, 4], ['BM', 2], ['W', 40, 2.87, 4.09, 2], ['MW', 7, 2, 3, 68, 7], ['CP', 8],
+    ['MW', 9, 3, 3, 39, 4], ['W', 16, 2.77, 2.69, 3], ['MV', 6, 6, 20, 3.28, 5.86, 1], ['MS', 7, 3, 3, 30, 4], ['BM', 2], ['W', 40, 2.87, 4.09, 2], ['MW', 7, 3, 3, 68, 7], ['CP', 8],
     ['PI', 2, 1.34, 0.06, 2], ['MB', 9, 7, 6, 4], ['PG', 5, 2, 3], ['MB', 7, 6, 56, 4], ['MB', 7, 7, 83, 4], ['PG', 5, 2, 2], ['W', 32, 2.63, 5.83, 6], ['CP', 8],
-    ['MB', 8, 7, 82, 4], ['PI', 3, 2.07, 0.7, 3], ['MW', 8, 2, 3, 37, 4], ['MB', 8, 7, 43, 4], ['PG', 7, 3, 2], ['PI', 2, 2.08, 0.8, 3], ['F', 40, 41, 8]
+    ['MB', 8, 7, 82, 4], ['PI', 3, 2.07, 0.7, 3], ['MW', 8, 3, 3, 37, 4], ['MB', 8, 7, 43, 4], ['PG', 7, 3, 2], ['PI', 2, 2.08, 0.8, 3], ['F', 40, 41, 8]
   ]);
   o.end(x + 8);
   return o;
@@ -1214,11 +1293,11 @@ function buildLevel26() {
   o.speed = 200;
   o.news = ['LE DERNIER NIVEAU', 'VITESSE MAXIMALE'];
   const x = o.seq(14, [
-    ['MV', 5, 12, 28, 2.98, 4.78, 4], ['R', 73, 5], ['MS', 7, 3, 3, 41, 4], ['G', 8, 3], ['MW', 8, 2, 3, 41, 4], ['F', 26, 80, 2], ['MB', 7, 7, 21, 7], ['CP', 8],
+    ['MV', 5, 12, 28, 2.98, 4.78, 4], ['R', 73, 5], ['MS', 7, 3, 3, 41, 4], ['G', 8, 3], ['MW', 8, 3, 3, 41, 4], ['F', 26, 80, 2], ['MB', 7, 7, 21, 7], ['CP', 8],
     ['MS', 9, 3, 3, 93, 4], ['MS', 9, 3, 3, 83, 4], ['W', 24, 2.88, 3.85, 3], ['H', 3], ['MS', 9, 3, 3, 2, 4], ['MV', 7, 24, 12, 2, 3.06, 2], ['R', 41, 7], ['CP', 8],
     ['MB', 9, 7, 33, 4], ['PI', 3, 1.62, 0.18, 2], ['BM', 2], ['MD', 7, 7, 60, 84, 4], ['PI', 2, 1.86, 0.2, 1], ['MS', 9, 3, 3, 24, 4], ['PI', 1, 1.41, 0.28, 6], ['CP', 8],
-    ['MB', 8, 7, 76, 4], ['R', 49, 3], ['MW', 7, 2, 3, 5, 4], ['PI', 1, 2.09, 0.74, 3], ['MW', 8, 2, 3, 3, 4], ['BM', 3], ['MB', 7, 7, 61, 7], ['CP', 8],
-    ['MD', 7, 6, 60, 21, 4], ['MD', 9, 7, 60, 99, 4], ['MS', 9, 3, 3, 14, 4], ['MW', 9, 2, 3, 71, 4], ['G', 9, 2], ['R', 50, 2], ['MV', 8, 12, 20, 3.17, 2.38, 6], ['CP', 8],
+    ['MB', 8, 7, 76, 4], ['R', 49, 3], ['MW', 7, 3, 3, 5, 4], ['PI', 1, 2.09, 0.74, 3], ['MW', 8, 3, 3, 3, 4], ['BM', 3], ['MB', 7, 7, 61, 7], ['CP', 8],
+    ['MD', 7, 6, 60, 21, 4], ['MD', 9, 7, 60, 99, 4], ['MS', 9, 3, 3, 14, 4], ['MW', 9, 3, 3, 71, 4], ['G', 9, 2], ['R', 50, 2], ['MV', 8, 12, 20, 3.17, 2.38, 6], ['CP', 8],
     ['MS', 8, 3, 3, 40, 4], ['PG', 4, 2, 1], ['MS', 9, 3, 3, 53, 4], ['F', 70, 76, 2], ['G', 6, 3], ['MV', 5, 12, 20, 3.47, 5.2, 2], ['PG', 5, 3, 6], ['CP', 8],
     ['MD', 9, 6, 60, 21, 4], ['F', 70, 52, 1], ['MV', 8, 6, 40, 2.72, 0.29, 1], ['W', 24, 1.89, 5.24, 3], ['W', 40, 2.63, 3.11, 2], ['MV', 7, 18, 20, 2.21, 4.52, 3], ['MV', 6, 18, 28, 2.02, 3.6, 5]
   ]);
@@ -1677,7 +1756,7 @@ const PERKS = [
   { id: 'thrift', scope: 'all', name: 'Tirelire', tag: 'BUTIN', desc: 'Les continues coûtent 40 % de moins.', color: '#ff7aa8' },
   { id: 'ammo', scope: 'shoot', name: 'Chargeur étendu', tag: 'TIR', desc: '+3 balles avant de recharger (niveaux de tir).', color: '#d9a000' },
   { id: 'lynx', scope: 'shoot', name: 'Œil de lynx', tag: 'TIR', desc: 'Zone de tir plus large : les balles touchent un peu à côté.', color: '#4a8fe8' },
-  { id: 'paws', scope: 'run', name: 'Pattes de velours', tag: 'CONFORT', desc: 'Saute un instant après un bord, ou juste avant de toucher le sol.', color: '#c46bd6' }
+  { id: 'paws', scope: 'run', name: 'Pattes de velours', tag: 'CONFORT', desc: 'Double la tolérance : saute plus tard après un bord, ou plus tôt avant le sol.', color: '#c46bd6' }
 ];
 const WH = SH(['#ffffff', '#f2f6ff', '#b9c6e8']);
 const GLYPH = {
@@ -2415,40 +2494,42 @@ function useLevel(L) {
   LEVEL.checkpoints.forEach(c => { const t = c / TILE; for (let k = -1; k <= 1; k++) busyTiles.add(t + k); });
 }
 
-const G = { level: 0, perks: {}, wallet: 0, lives: 3, maxLives: 3, cp: -1, snap: null, overs: 0, mercy: 0, unlocked: 0, cleared: LEVELS.map(() => false), bonus: 0, run: { done: [], depth: 0 } };
+const G = { level: 0, perks: {}, wallet: 0, lives: 3, maxLives: 3, cp: -1, snap: null, overs: 0, mercy: 0, unlocked: 0, cleared: LEVELS.map(() => false), bonus: 0, run: { done: [], depth: 0 }, boost: {} };
 const RS = { runs: 0, wins: 0, best: 0 }; // statistiques de runs (conservées à vie)
 let runInfo = null;
-let hasSave = false, bests = LEVELS.map(() => 0), bank = 0; // bank : épargne, à l'abri de tout (pas de perte, pas de continue)
+let hasSave = false, bests = LEVELS.map(() => 0), bank = 0; // bank : épargne, à l'abri d'un abandon ; elle paie aussi la boutique et les continues
+let tokens = 0; // jetons de continue achetés d'avance : jamais perdus tant qu'on ne les utilise pas (ou qu'on n'efface pas tout)
+const perksNow = () => Object.assign({}, G.perks, G.boost); // atouts de la run + bonus achetés pour le prochain niveau
 const SAVE_FEE = 0.1, ALL_COINS_BONUS = 40;
 function saveGame() {
   try {
-    localStorage.setItem('groink-save', JSON.stringify({ level: G.level, perks: G.perks, wallet: G.wallet, unlocked: G.unlocked, cleared: G.cleared, bonus: G.bonus, run: G.run }));
+    localStorage.setItem('groink-save', JSON.stringify({ level: G.level, perks: G.perks, wallet: G.wallet, unlocked: G.unlocked, cleared: G.cleared, bonus: G.bonus, run: G.run, boost: G.boost }));
     // les mondes atteints sont définitifs : stockés à part, jamais effacés par une nouvelle partie
     const w = JSON.parse(localStorage.getItem('groink-worlds') || 'null') || { unlocked: 0, cleared: [] };
     w.unlocked = Math.max(w.unlocked || 0, G.unlocked); w.cleared = LEVELS.map((l, i) => !!(G.cleared[i] || (w.cleared && w.cleared[i])));
     localStorage.setItem('groink-worlds', JSON.stringify(w));
   } catch (e) {}
 }
-function saveBank() { try { localStorage.setItem('groink-bank', String(bank)); } catch (e) {} }
+function saveBank() { try { localStorage.setItem('groink-bank', String(bank)); localStorage.setItem('groink-tokens', String(tokens)); } catch (e) {} }
 const progressed = () => G.unlocked > 0 || G.cleared.some(Boolean) || G.wallet > 0 || Object.keys(G.perks).length > 0;
 function saveRuns() { try { localStorage.setItem('groink-runs', JSON.stringify(RS)); } catch (e) {} }
 // ---- Run (façon roguelike) : atouts et cœur doré s'accumulent de niveau en niveau ; ils sont perdus quand la run se termine ----
-function endRun(victory) {
+function endRun(victory, keepCoins) {
   const lost = Object.keys(G.perks).length, depth = G.run.depth, coins = G.wallet;
   RS.runs++; if (victory) RS.wins++; RS.best = Math.max(RS.best, depth); saveRuns();
-  runInfo = { victory, depth, lost, coins: victory ? coins : 0, best: RS.best, n: RS.runs, t: 0 };
-  G.perks = {}; G.bonus = 0; G.level = 0; G.run = { done: [], depth: 0 }; if (!victory) G.wallet = 0;
+  runInfo = { victory, depth, lost, coins: victory || keepCoins ? coins : 0, kept: !!(victory || keepCoins), best: RS.best, n: RS.runs, t: 0 };
+  G.perks = {}; G.bonus = 0; G.level = 0; G.run = { done: [], depth: 0 }; if (!victory && !keepCoins) { G.wallet = 0; G.boost = {}; }
   hasSave = progressed(); saveGame();
   perksEl.hidden = true; contEl.hidden = true; mapbar.hidden = true; cv.style.cursor = '';
   state = 'runend';
   (victory ? [523, 659, 784, 1047, 1319] : [392, 330, 262, 196]).forEach((f, i) => setTimeout(() => tone(f, 0.2, victory ? 'square' : 'sawtooth', 0.05), i * 130));
 }
 function runLevelDone() { const first = !G.run.done[G.level]; if (first) { G.run.done[G.level] = true; G.run.depth++; } return first; }
-function resetRun() { const keep = G.wallet; G.level = 0; G.perks = {}; G.bonus = 0; G.wallet = keep; G.run = { done: [], depth: 0 }; hasSave = progressed(); saveGame(); } // nouvelle série : atouts et cœur bonus perdus, niveaux débloqués conservés
-function resetProgress() { G.level = 0; G.perks = {}; G.wallet = 0; G.bonus = 0; G.run = { done: [], depth: 0 }; hasSave = progressed(); saveGame(); } // nouvelle partie : les mondes atteints restent débloqués
+function resetRun() { const keep = G.wallet; G.level = 0; G.perks = {}; G.wallet = keep; G.run = { done: [], depth: 0 }; hasSave = progressed(); saveGame(); } // nouvelle série : atouts et cœur bonus perdus, niveaux débloqués conservés
+function resetProgress() { G.level = 0; G.perks = {}; G.bonus = 0; G.run = { done: [], depth: 0 }; hasSave = progressed(); saveGame(); } // nouvelle partie : les mondes atteints restent débloqués
 try {
   const s = JSON.parse(localStorage.getItem('groink-save') || 'null');
-  if (s && typeof s.level === 'number' && s.level < LEVELS.length) { G.level = s.level; G.perks = s.perks || {}; G.wallet = s.wallet || 0; G.unlocked = Math.min(LEVELS.length - 1, s.unlocked || 0); G.cleared = Array.isArray(s.cleared) ? s.cleared : []; G.bonus = s.bonus ? 1 : 0; if (s.run && Array.isArray(s.run.done)) G.run = { done: s.run.done.slice(0, 16), depth: s.run.depth | 0 }; }
+  if (s && typeof s.level === 'number' && s.level < LEVELS.length) { G.level = s.level; G.perks = s.perks || {}; G.wallet = s.wallet || 0; G.unlocked = Math.min(LEVELS.length - 1, s.unlocked || 0); G.cleared = Array.isArray(s.cleared) ? s.cleared : []; G.bonus = s.bonus ? 1 : 0; G.boost = {}; for (const k of ['shield', 'magnet']) if (s.boost && s.boost[k]) G.boost[k] = true; if (s.run && Array.isArray(s.run.done)) G.run = { done: s.run.done.slice(0, 16), depth: s.run.depth | 0 }; }
   const rs = JSON.parse(localStorage.getItem('groink-runs') || 'null'); if (rs) { RS.runs = rs.runs | 0; RS.wins = rs.wins | 0; RS.best = rs.best | 0; }
   const wd = JSON.parse(localStorage.getItem('groink-worlds') || 'null');
   if (wd) { G.unlocked = Math.min(LEVELS.length - 1, Math.max(G.unlocked, wd.unlocked || 0)); G.cleared = LEVELS.map((l, i) => !!(G.cleared[i] || (wd.cleared && wd.cleared[i]))); }
@@ -2456,17 +2537,19 @@ try {
   { const n = G.cleared.lastIndexOf(true); if (n >= 0) G.unlocked = Math.max(G.unlocked, Math.min(LEVELS.length - 1, n + 1)); } // nouveaux mondes ajoutés après une partie déjà finie
   hasSave = progressed();
   bank = Math.max(0, parseInt(localStorage.getItem('groink-bank') || '0', 10) || 0);
+  tokens = Math.max(0, Math.min(3, parseInt(localStorage.getItem('groink-tokens') || '0', 10) || 0));
   const b = JSON.parse(localStorage.getItem('groink-bests') || 'null'); if (Array.isArray(b)) bests = b;
 } catch (e) {}
 const saveBests = () => { try { localStorage.setItem('groink-bests', JSON.stringify(bests)); } catch (e) {} };
 
 setLevel(LEVELS[G.level].shooter ? 0 : G.level);
-let state = 'title', world = createWorld(LEVEL, G.perks, -1, null);
+let state = 'title', world = createWorld(LEVEL, perksNow(), -1, null);
 let TEST = null; // test d'un niveau créé dans l'atelier (aucune progression modifiée)
 let duckHeld = false, duckPtr = -1, waveTrail = []; // commande « se baisser » (phase dino) et traînée de la wave
 let holding = false, pressQ = false, acc = 0, last = 0, attempts = 1;
 let deadT = 0, winT = 0, overT = 0, idle = 0, time = 0, flash = 0, shake = 0, dustT = 0, deathMsg = '', lostCoins = 0, earned = 0;
 let particles = [], chunks = [], toasts = [];
+const bossName = () => LEVEL.boss === true ? 'LE CLOWN' : BOSSES[LEVEL.boss].name;
 const pct = () => Math.min(99, Math.floor(100 * world.p.x / LEVEL.endX));
 const toast = (s, c) => toasts.push({ s, c: c || '#ffffff', t: 1.6 });
 
@@ -2574,14 +2657,14 @@ function beginLevel() {
   if (TEST) useLevel(TEST.L); else setLevel(G.level);
   G.maxLives = 3 + (G.perks.heart ? 1 : 0);
   G.lives = G.maxLives + G.bonus; G.cp = -1; G.snap = null; attempts = 1; contUsed = 0; levelDeaths = 0;
-  world = createWorld(LEVEL, G.perks, -1, null); if (TEST && TEST.startX) world.p.x = TEST.startX;
+  world = createWorld(LEVEL, perksNow(), -1, null); if (TEST && TEST.startX) world.p.x = TEST.startX;
   if (LEVEL.shooter) { westStart(); mStep = 0; mNext = 0; state = 'shoot'; return; }
   acc = 0; ready = 0; particles = []; chunks = []; toasts = []; mStep = 0; mNext = 0; pressQ = false;
   state = 'play';
 }
 function respawn() {
   attempts++;
-  world = createWorld(LEVEL, G.perks, G.cp, G.snap);
+  world = createWorld(LEVEL, perksNow(), G.cp, G.snap);
   if (TEST && G.cp < 0 && TEST.startX) world.p.x = TEST.startX;
   world.inv = 1.1; acc = 0; pressQ = false; chunks = []; ready = 0.5;
   state = 'play';
@@ -2597,12 +2680,12 @@ function onDeath() {
 const contEl = document.getElementById('cont'), contInfo = document.getElementById('contInfo');
 const contYes = document.getElementById('contYes'), contNo = document.getElementById('contNo'), contYesTxt = document.getElementById('contYesTxt');
 const contCost = () => Math.round((CONT_BASE + 20 * contUsed) * (G.perks.thrift ? 0.6 : 1));
-const contBalance = () => G.wallet + (G.snap ? G.snap.count : 0);
+const contBalance = () => G.wallet + bank + (G.snap ? G.snap.count : 0);
 function askContinue() {
   state = 'cont'; lostCoins = LEVEL.shooter ? 0 : world.coinCount; cv.style.cursor = '';
-  const cost = contCost(), bal = contBalance(), ok = bal >= cost;
-  contInfo.textContent = 'Tu as ' + bal + ' pièces. Un continue coûte ' + cost + ' pièces.';
-  contYesTxt.textContent = ok ? 'Repars du dernier drapeau avec tous tes cœurs. Coût : ' + cost + ' pièces.' : 'Il te manque ' + (cost - bal) + ' pièces.';
+  const cost = contCost(), bal = contBalance(), ok = tokens > 0 || bal >= cost, where = world.arena ? 'devant le boss' : 'au dernier drapeau';
+  contInfo.textContent = 'Tu as ' + bal + ' pièces' + (bank > 0 ? ' (dont ' + bank + ' en épargne)' : '') + ' et ' + tokens + ' jeton' + (tokens > 1 ? 's' : '') + '.';
+  contYesTxt.textContent = tokens > 0 ? 'Utilise 1 jeton : repars ' + where + ' avec tous tes cœurs.' : ok ? 'Repars ' + where + ' avec tous tes cœurs. Coût : ' + cost + ' pièces.' : 'Il te manque ' + (cost - bal) + ' pièces.';
   contYes.disabled = !ok;
   contEl.hidden = false;
   (ok ? contYes : contNo).focus({ preventScroll: true });
@@ -2612,10 +2695,13 @@ function doContinue() {
   if (state !== 'cont' || contYes.disabled) return;
   const cost = contCost();
   const snap = G.snap || { got: LEVEL.coins.map(() => false), count: 0 };
-  const fromSnap = Math.min(cost, snap.count);
-  G.snap = { got: snap.got, count: snap.count - fromSnap, bossHp: snap.bossHp };
-  G.wallet -= cost - fromSnap;
-  contUsed++; saveGame();
+  if (tokens > 0) tokens--;
+  else {
+    const fromSnap = Math.min(cost, snap.count), fromWallet = Math.min(cost - fromSnap, G.wallet);
+    G.snap = { got: snap.got, count: snap.count - fromSnap, bossHp: snap.bossHp, arena: snap.arena };
+    G.wallet -= fromWallet; bank -= cost - fromSnap - fromWallet; contUsed++;
+  }
+  saveBank(); saveGame();
   contEl.hidden = true; G.lives = G.maxLives;
   if (LEVEL.shooter) { westContinue(SG, G.maxLives); wBanner = { t: 1.4, s: 'ON REPREND !', c: '#ffd23f' }; state = 'shoot'; } else respawn();
   toast('CONTINUE !', '#ffd23f');
@@ -2625,7 +2711,7 @@ function doContinue() {
 function giveUp() {
   if (state !== 'cont') return;
   contEl.hidden = true;
-  setLevel(0); world = createWorld(LEVEL, G.perks, -1, null); idle = 0;
+  setLevel(0); world = createWorld(LEVEL, perksNow(), -1, null); idle = 0;
   endRun(false); // abandon : la run s'arrête, pièces et atouts perdus ; niveaux débloqués et épargne conservés
   cv.focus({ preventScroll: true });
 }
@@ -2637,7 +2723,7 @@ function onWin() {
   bonusAll = all.length && all.every(c => c.got) ? ALL_COINS_BONUS : 0;
   gotHeart = levelDeaths === 0 && !G.bonus && !LEVEL.chest;
   if (gotHeart) G.bonus = 1;
-  G.wallet += earned + bonusAll;
+  G.wallet += earned + bonusAll; G.boost = {}; // bonus « 1 niveau » consommés
   firstClear = !G.cleared[G.level]; G.cleared[G.level] = true; runFirst = runLevelDone();
   G.unlocked = Math.max(G.unlocked, Math.min(LEVELS.length - 1, G.level + 1));
   saveGame();
@@ -2694,24 +2780,23 @@ function newGame() {
 }
 // ---------- Carte du monde et épargne ----------
 const mapbar = document.getElementById('mapbar'), mapPlay = document.getElementById('mapPlay'), mapSave = document.getElementById('mapSave');
-const mapHeart = document.getElementById('mapHeart'), mapStart = document.getElementById('mapStart'), titlebar = document.getElementById('titlebar');
+const mapShop = document.getElementById('mapShop'), shopEl = document.getElementById('shop'), titlebar = document.getElementById('titlebar');
 const tbPlay = document.getElementById('tbPlay'), tbRun = document.getElementById('tbRun'), tbWipe = document.getElementById('tbWipe');
-const HEART_COST = 50, START_COST = 80; // boutique : pièces de la run -> cœur bonus ; épargne -> atout de départ
+const HEART_COST = 50, START_COST = 80, SHIELD_COST = 40, MAGNET_COST = 30, TOKEN_COST = 60, TOKEN_MAX = 3; // la boutique se paie avec la cagnotte, puis l'épargne
+const money = () => G.wallet + bank;
+function pay(n) { const a = Math.min(n, G.wallet); G.wallet -= a; bank -= n - a; saveBank(); }
 const runEmpty = () => G.run.depth === 0 && !Object.keys(G.perks).length;
 let saveTimer = 0;
 const saveFee = () => Math.ceil(G.wallet * SAVE_FEE);
 function refreshMapBar() {
   mapPlay.disabled = mapSel > G.unlocked;
   mapPlay.textContent = 'Jouer : ' + LEVELS[mapSel].title;
-  mapHeart.textContent = G.bonus ? 'Cœur bonus : déjà acquis' : 'Cœur bonus : ' + HEART_COST + ' pièces';
-  mapHeart.disabled = !!G.bonus || G.wallet < HEART_COST;
-  mapStart.hidden = !runEmpty() || !PERKS.some(p => !G.perks[p.id]);
-  mapStart.textContent = 'Atout de départ : ' + START_COST + ' épargne'; mapStart.disabled = bank < START_COST;
+  mapShop.textContent = 'Boutique (' + money() + ')';
   mapSave.disabled = G.wallet <= 0;
   mapSave.textContent = G.wallet <= 0 ? 'Rien à épargner' : saveTimer ? 'Confirmer : +' + (G.wallet - saveFee()) + ' (frais ' + saveFee() + ')' : 'Épargner ' + G.wallet + ' pièces (frais 10 %)';
 }
 function goMap() {
-  perksEl.hidden = true; contEl.hidden = true;
+  perksEl.hidden = true; contEl.hidden = true; shopEl.hidden = true;
   state = 'map'; mapSel = Math.min(G.unlocked, LEVELS.length - 1); mapCam = mapCamT(); idle = 0; toasts = []; particles = []; chunks = [];
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
   mapbar.hidden = false; refreshMapBar();
@@ -2720,8 +2805,8 @@ function leaveMap() { mapbar.hidden = true; if (saveTimer) { clearTimeout(saveTi
 function playFromMap() {
   if (state !== 'map' || mapSel > G.unlocked) return;
   leaveMap(); G.level = mapSel; saveGame();
-  setLevel(G.level); world = createWorld(LEVEL, G.perks, -1, null); idle = 0; state = 'intro'; oink();
-  if (LEVEL.shooter) { SG = westCreate(G.perks, 3, 1, LEVEL.mode); wfx.length = 0; wholes.length = 0; wfly.length = 0; wShown = 0; }
+  setLevel(G.level); world = createWorld(LEVEL, perksNow(), -1, null); idle = 0; state = 'intro'; oink();
+  if (LEVEL.shooter) { SG = westCreate(perksNow(), 3, 1, LEVEL.mode); wfx.length = 0; wholes.length = 0; wfly.length = 0; wShown = 0; }
   cv.focus({ preventScroll: true });
 }
 function mapMove(d) {
@@ -2736,25 +2821,45 @@ function doSave() {
   bank += kept; G.wallet = 0; saveBank(); saveGame(); refreshMapBar();
   toast('+' + kept + ' EN EPARGNE', '#ffd23f'); [784, 988, 1319].forEach((f, i) => tone(f, 0.1, 'square', 0.05, 0, (ac ? ac.currentTime : 0) + i * 0.07));
 }
-function buyHeart() {
-  if (state !== 'map' || G.bonus || G.wallet < HEART_COST) return;
-  G.wallet -= HEART_COST; G.bonus = 1; saveGame(); refreshMapBar(); toast('CŒUR BONUS ACHETÉ', '#ffd23f'); [784, 988].forEach((f, i) => tone(f, 0.1, 'square', 0.05, 0, (ac ? ac.currentTime : 0) + i * 0.07));
+const SHOP = [
+  { id: 'heart', name: 'Cœur bonus', desc: '+1 cœur, gardé jusqu\'à la fin de la run.', cost: () => HEART_COST, color: '#ffd23f', ico: 'heart', owned: () => !!G.bonus, buy: () => { G.bonus = 1; } },
+  { id: 'shield', name: 'Bouclier', desc: 'Encaisse un coup à chaque vie, pour le prochain niveau réussi.', cost: () => SHIELD_COST, color: '#4aa8ff', ico: 'shield', owned: () => !!(G.perks.shield || G.boost.shield), buy: () => { G.boost.shield = true; } },
+  { id: 'magnet', name: 'Aimant', desc: 'Attire les pièces, pour le prochain niveau réussi.', cost: () => MAGNET_COST, color: '#e0457a', ico: 'magnet', owned: () => !!(G.perks.magnet || G.boost.magnet), buy: () => { G.boost.magnet = true; } },
+  { id: 'token', name: 'Jeton continue', desc: 'Un continue payé d\'avance, gardé même après un abandon. 3 au maximum.', cost: () => TOKEN_COST, color: '#3fbf5a', ico: 'heart', owned: () => tokens >= TOKEN_MAX, have: () => tokens, buy: () => { tokens++; saveBank(); } },
+  { id: 'start', name: 'Atout surprise', desc: 'Un atout au hasard, seulement au début d\'une run.', cost: () => START_COST, color: '#9a6bff', ico: 'spring', owned: () => !runEmpty() || !PERKS.some(p => !G.perks[p.id]), buy: () => {
+    const pool = PERKS.filter(p => !G.perks[p.id] && perkUseful(p)), all = pool.length ? pool : PERKS.filter(p => !G.perks[p.id]);
+    const p = all[Math.floor(Math.random() * all.length)]; G.perks[p.id] = true; toast(p.name.toUpperCase(), p.color); } }
+];
+let shopAt = 0;
+function renderShop() {
+  document.getElementById('shopInfo').textContent = 'Cagnotte : ' + G.wallet + (bank > 0 ? ' + épargne : ' + bank : '') + ' · Jetons : ' + tokens;
+  const box = document.getElementById('shopCards'); box.textContent = '';
+  SHOP.forEach((it, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.setProperty('--c', it.color); b.id = 'buy-' + it.id;
+    const owned = it.owned(); b.disabled = owned || money() < it.cost();
+    const ic = document.createElement('canvas'); ic.width = 32; ic.height = 32; ic.className = 'ico'; ic.setAttribute('aria-hidden', 'true'); ic.getContext('2d').drawImage(icon(it.ico, it.color), 0, 0, 32, 32);
+    const n = document.createElement('b'); n.textContent = it.name + (it.have ? ' (' + it.have() + ')' : '');
+    const d = document.createElement('span'); d.className = 'desc'; d.textContent = it.desc;
+    const c = document.createElement('small'); c.textContent = owned ? (it.id === 'start' ? 'Début de run seulement' : it.id === 'token' ? 'Maximum atteint' : 'Déjà acquis') : it.cost() + ' pièces';
+    b.append(ic, n, d, c); b.addEventListener('click', () => buyItem(i)); box.appendChild(b);
+  });
 }
-function buyStart() {
-  if (state !== 'map' || !runEmpty() || bank < START_COST) return;
-  const pool = PERKS.filter(p => !G.perks[p.id] && perkUseful(p)), all = pool.length ? pool : PERKS.filter(p => !G.perks[p.id]); if (!all.length) return;
-  const p = all[Math.floor(Math.random() * all.length)]; bank -= START_COST; G.perks[p.id] = true; saveBank(); saveGame(); refreshMapBar();
-  toast(p.name.toUpperCase(), p.color); [659, 880, 1175].forEach((f, i) => tone(f, 0.1, 'square', 0.05, 0, (ac ? ac.currentTime : 0) + i * 0.07));
+function openShop() { if (state !== 'map') return; if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; } shopAt = performance.now(); renderShop(); shopEl.hidden = false; mapbar.hidden = true; document.getElementById('shopClose').focus({ preventScroll: true }); }
+function closeShop() { if (shopEl.hidden) return; shopEl.hidden = true; if (state === 'map') { mapbar.hidden = false; refreshMapBar(); } cv.focus({ preventScroll: true }); }
+function buyItem(i) {
+  const it = SHOP[i]; if (state !== 'map' || shopEl.hidden || performance.now() - shopAt < 350 || it.owned() || money() < it.cost()) return;
+  pay(it.cost()); it.buy(); saveGame(); renderShop(); [784, 988, 1319].forEach((f, k) => tone(f, 0.1, 'square', 0.05, 0, (ac ? ac.currentTime : 0) + k * 0.07));
 }
 // ----- Écran titre : continuer, nouvelle run, tout effacer (boutons : fonctionne aussi au toucher) -----
 function startNewRun() {
   perksEl.hidden = true; contEl.hidden = true;
-  if (runEmpty() && G.wallet <= 0) { resetRun(); goMap(); } else endRun(false);
+  if (state === 'cont') { giveUp(); return; } // à court de cœurs, recommencer = abandonner
+  if (runEmpty()) { resetRun(); goMap(); } else endRun(false, true); // repartir de zéro rend les atouts, mais la cagnotte reste
 }
 function wipeAll() {
-  try { ['groink-save', 'groink-worlds', 'groink-bests', 'groink-bank', 'groink-runs'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { ['groink-save', 'groink-worlds', 'groink-bests', 'groink-bank', 'groink-tokens', 'groink-runs'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   G.level = 0; G.unlocked = 0; G.cleared = LEVELS.map(() => false); G.perks = {}; G.wallet = 0; G.bonus = 0; G.run = { done: [], depth: 0 };
-  RS.runs = 0; RS.wins = 0; RS.best = 0; bank = 0; bests = LEVELS.map(() => 0); hasSave = false;
+  RS.runs = 0; RS.wins = 0; RS.best = 0; bank = 0; tokens = 0; G.boost = {}; bests = LEVELS.map(() => 0); hasSave = false;
 }
 const armed = {};
 function confirmTap(btn, label, fn, normal) {
@@ -2774,8 +2879,8 @@ function startChest() { state = 'chest'; chestT = 0; chestStage = 0; fountain = 
 function finishChest() {
   // Groink file à cheval vers le Far West : atouts et pièces suivent, le niveau 4 est débloqué pour de bon
   G.unlocked = Math.max(G.unlocked, 3); G.level = 3; saveGame();
-  setLevel(3); world = createWorld(LEVEL, G.perks, -1, null); idle = 0; state = 'intro'; chestT = 0;
-  SG = westCreate(G.perks, 3, 1, 4); wfx.length = 0; wholes.length = 0; wfly.length = 0; wShown = 0;
+  setLevel(3); world = createWorld(LEVEL, perksNow(), -1, null); idle = 0; state = 'intro'; chestT = 0;
+  SG = westCreate(perksNow(), 3, 1, 4); wfx.length = 0; wholes.length = 0; wfly.length = 0; wShown = 0;
   toast('NOUVEAU MONDE : LE FAR WEST', '#ffd23f');
 }
 function neigh() {
@@ -2916,11 +3021,11 @@ function handleEvents() {
       tone(660, 0.1, 'triangle', 0.08); tone(990, 0.2, 'triangle', 0.08, 0, (ac ? ac.currentTime : 0) + 0.1);
     }
     else if (e === 'cp') { G.cp = world.cp; G.snap = world.snap; toast('POINT DE CONTROLE', '#8cec78'); [523, 659, 784].forEach((f, i) => tone(f, 0.1, 'square', 0.04, 0, (ac ? ac.currentTime : 0) + i * 0.07)); }
-    else if (e === 'arena') { toast('BOSS : LE CLOWN', '#ffd23f'); [330, 392, 330, 262].forEach((f, i) => tone(f, 0.16, 'sawtooth', 0.05, 0, (ac ? ac.currentTime : 0) + i * 0.14)); }
+    else if (e === 'arena') { toast('BOSS : ' + bossName(), '#ffd23f'); if (LEVEL.boss !== true) toast(BOSSES[LEVEL.boss].hint, '#8fe3ff'); [330, 392, 330, 262].forEach((f, i) => tone(f, 0.16, 'sawtooth', 0.05, 0, (ac ? ac.currentTime : 0) + i * 0.14)); }
     else if (e === 'throw') { tone(300, 0.12, 'triangle', 0.07, 400); }
     else if (e === 'wind') { [200, 160, 200, 160].forEach((f, i) => tone(f, 0.12, 'square', 0.05, 0, (ac ? ac.currentTime : 0) + i * 0.15)); }
     else if (e === 'bosshit') {
-      toast('AIE ! ' + world.boss.hp + ' / 4', '#ffd23f'); flash = 0.08; shake = 0.25; tone(180, 0.25, 'sawtooth', 0.07, -120); tone(900, 0.1, 'square', 0.05, 600);
+      toast('AIE ! ' + world.boss.hp + ' / ' + (LEVEL.boss === true ? BOSS_HP : world.boss.max), '#ffd23f'); flash = 0.08; shake = 0.25; tone(180, 0.25, 'sawtooth', 0.07, -120); tone(900, 0.1, 'square', 0.05, 600);
       const p = world.p; for (let i = 0; i < 14; i++) addP(p.x + 7, GY - 24, rnd(-90, 90), rnd(-120, -20), 0.7, ['#ff4f9a', '#ffd23f', '#4aa8ff', '#ffffff'][i % 4], 3, 300);
     }
     else if (e === 'bossdead') {
@@ -3608,7 +3713,7 @@ let SG = null, wShown = 0, wRec = 0, wRec2 = 0, wHatT = 0, wHurtT = 0, wHitstop 
 function wBurst(x, y, cols, n, sp, life, g, s) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, v = sp * (0.4 + Math.random() * 0.8); wfx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, life: life * (0.6 + Math.random() * 0.6), c: cols[i % cols.length], s: s || 1.6, g: g || 0 }); } }
 function wText(x, y, s, c, big) { wfx.push({ x, y, vx: 0, vy: -26, life: 0.9, text: s, c, g: 0, big }); }
 function westStart() {
-  SG = westCreate(G.perks, G.lives, (Date.now() & 0xffff) + 7, LEVEL.mode || 4, G.bonus); wTrace = null; wBolt = null; wPendingShot = null; stDust.length = 0; stProg = 0;
+  SG = westCreate(perksNow(), G.lives, (Date.now() & 0xffff) + 7, LEVEL.mode || 4, G.bonus); wTrace = null; wBolt = null; wPendingShot = null; stDust.length = 0; stProg = 0;
   wfx.length = 0; wholes.length = 0; wfly.length = 0; wShown = 0; wRec = 0; wRec2 = 0; wHatT = 0; wHurtT = 0; wHitstop = 0; wBanner = { t: 0, s: '', c: '#fff' }; wLostShown = 0;
   levelDeaths = 0;
 }
@@ -3724,7 +3829,7 @@ function westOnWin() {
   state = 'win'; winT = 0; wWinT = 0;
   earned = SG.coins * (G.perks.gold ? 2 : 1);
   bonusAll = SG.escaped === 0 ? ALL_COINS_BONUS : 0; gotHeart = false;
-  G.wallet += earned + bonusAll;
+  G.wallet += earned + bonusAll; G.boost = {}; // bonus « 1 niveau » consommés
   firstClear = !G.cleared[G.level]; G.cleared[G.level] = true; runFirst = runLevelDone(); G.unlocked = Math.max(G.unlocked, Math.min(LEVELS.length - 1, G.level + 1));
   saveGame(); bests[G.level] = 100; saveBests();
   [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'square', 0.05), i * 110));
@@ -4165,7 +4270,7 @@ function renderWest() {
     const total = G.maxLives + G.bonus;
     for (let i = 0; i < total; i++) { ctx.globalAlpha = i < S.lives ? 1 : 0.28; ctx.drawImage(i >= G.maxLives ? HEARTG : HEART, 6 + i * 11, 4); }
     ctx.globalAlpha = 1;
-    let ix = 6; for (const p of PERKS) if (G.perks[p.id]) { ctx.drawImage(icon(p.id, p.color), ix, 17); ix += 17; }
+    let ix = 6; for (const p of PERKS) if (G.perks[p.id] || G.boost[p.id]) { ctx.drawImage(icon(p.id, p.color), ix, 17); ix += 17; }
     const label = WAVES[S.wave].boss ? 'BOSS' : 'VAGUE ' + (S.wave + 1) + '/' + (WAVES.length - 1);
     ctx.fillStyle = INK; ctx.fillRect(112, 3, 96, 14); ctx.fillStyle = '#3a2a5a'; ctx.fillRect(113, 4, 94, 12); txt(label, 160, 6, '#ffd23f', 'center');
     if (S.wave === WAVES.length - 1) { const b = S.enemies.find(e => e.type === 'boss'); if (b) { const n = b.hp0, st = 88 / n; for (let i = 0; i < n; i++) { ctx.globalAlpha = i < b.hp ? 1 : 0.2; ctx.fillStyle = '#e0304a'; ctx.fillRect(116 + i * st, 18, st - 1.5, 4); } ctx.globalAlpha = 1; } }
@@ -4354,6 +4459,7 @@ function drawArenaBG(cam) {
 // ---------- Dessin du clown et de ses glaces ----------
 function drawBoss(cam) {
   if (!world.arena || !world.boss) return;
+  if (LEVEL.boss !== true) { drawBoss2(cam); return; }
   const b = world.boss, p = world.p, sx = p.x + b.dx - 1 - cam;
   for (const ball of world.balls) {
     const bx = p.x + ball.dx - cam, spr = SCOOPS[ball.k || 0];
@@ -4381,6 +4487,92 @@ function drawBoss(cam) {
   if (b.st === 'hurt' || b.st === 'dying') for (let k = 0; k < 3; k++) { const a = time * 6 + k * 2.1; ctx.drawImage(STAR, Math.round(sx + 14 + Math.cos(a) * 12 - 4), Math.round(GY - 30 + Math.sin(a) * 3 - 4), 8, 8); }
 }
 
+
+// ----- Les gardiens : 56x56 écran = 28x28 logique, tournés vers la gauche (vers le héros) -----
+const eyes = (x1, x2, y, c) => [E(x1, y, 3.6, 3.6, '#ffffff'), E(x2, y, 3.6, 3.6, '#ffffff'), E(x1 - 1, y + 0.6, 1.8, 2.1, c || INK), E(x2 - 1, y + 0.6, 1.8, 2.1, c || INK), LN(x1 - 4.5, y - 6, x1 + 3, y - 3.6, 1.8, INK), LN(x2 - 3, y - 3.6, x2 + 4.5, y - 6, 1.8, INK)];
+const BOSS_ART = {
+  yeti: () => { const f = SH(['#e4f2ff', '#aed0f4', '#6e94c8']), sk = SH(['#cfe6ff', '#93b8e8', '#6a8cc0']); return paint(56, 56, [
+    E(8, 36, 7, 11, f, 0.4), E(48, 36, 7, 11, f, -0.4), E(18, 50, 9, 5, f), E(38, 50, 9, 5, f), E(28, 34, 17, 17, f), E(28, 18, 15, 13, f),
+    P((x, y) => y > 4 && y < 10 && (x - 14) % 7 < (y - 4) * 0.6 && x > 14 && x < 42, '#ffffff'), E(27, 21, 11, 8.6, sk), ...eyes(22, 33, 19),
+    E(26, 26, 5, 2.8, '#1a2a52'), RC(23, 24, 25, 27, '#ffffff'), RC(28, 24, 30, 27, '#ffffff'), LN(11, 12, 6, 4, 3, '#8fd3ff'), LN(45, 12, 50, 4, 3, '#8fd3ff')]); },
+  ours: () => { const f = SH(['#ffb0d8', '#ff6ab4', '#c43a86']), l = SH(['#ffe0f0', '#ffc0e0', '#e89ac4']); return paint(56, 56, [
+    E(14, 9, 7, 7, f), E(42, 9, 7, 7, f), E(14, 9, 3.4, 3.4, l), E(42, 9, 3.4, 3.4, l), E(8, 33, 6, 9, f, 0.5), E(48, 33, 6, 9, f, -0.5), E(18, 49, 9, 6, f), E(38, 49, 9, 6, f),
+    E(28, 36, 16, 15, f), E(28, 39, 9, 9, l), E(28, 20, 16, 14, f), E(26, 25, 8, 6, l), ...eyes(20, 34, 18), E(25, 23, 3, 2.2, '#7a1a4a'), LN(25, 25, 22, 29, 1.2, '#7a1a4a'), LN(25, 25, 30, 29, 1.2, '#7a1a4a'), E(36, 7, 2, 1.4, '#ffffff', -0.5), E(22, 33, 2.4, 1.6, '#ffffff', -0.6)]); },
+  taupe: () => { const f = SH(['#8a6a5a', '#6a4a40', '#46302c']), pk = SH(['#ffc0c8', '#ff8a9a', '#c85a6a']), hat = SH(['#ffe47a', '#ffc02a', '#c98a10']); return paint(56, 56, [
+    E(30, 36, 20, 18, f), E(20, 30, 14, 13, f), E(8, 33, 6, 4.6, pk), E(17, 46, 8, 5, pk), E(40, 49, 9, 5, pk),
+    LN(10, 46, 5, 52, 2, '#ffffff'), LN(15, 49, 12, 55, 2, '#ffffff'), LN(21, 49, 20, 55, 2, '#ffffff'),
+    E(24, 17, 14, 9, hat), RC(9, 20, 40, 23, '#c98a10'), E(15, 15, 4.4, 4.4, '#ffffff'), E(15, 15, 2.4, 2.4, '#fff6a0'),
+    E(18, 28, 2.2, 2.4, INK), E(29, 28, 2.2, 2.4, INK), E(17.4, 27.2, 0.8, 0.8, '#ffffff'), E(28.4, 27.2, 0.8, 0.8, '#ffffff'), LN(14, 23, 21, 25, 1.6, INK), LN(26, 25, 33, 23, 1.6, INK),
+    LN(9, 36, 2, 38, 0.9, '#d8c8c0'), LN(9, 34, 2, 32, 0.9, '#d8c8c0'), RC(9, 37, 11, 40, '#ffffff'), RC(12, 38, 14, 41, '#ffffff')]); },
+  idole: () => { const f = SH(['#e0c890', '#b89a64', '#86703e']), d = SH(['#b89a64', '#86703e', '#5a4a2a']), g = SH(['#fff3a0', '#ffd23f', '#d99a10']); return paint(56, 56, [
+    RC(4, 24, 14, 46, f(0, 0, 4, 24)), RC(42, 24, 52, 46, f(0, 0, 42, 24)), E(9, 44, 7, 6, d), E(47, 44, 7, 6, d), RC(14, 44, 25, 55, d(0, 0, 14, 44)), RC(31, 44, 42, 55, d(0, 0, 31, 44)),
+    RC(13, 26, 43, 46, f(0, 0, 13, 26)), RC(10, 6, 46, 28, f(0, 0, 10, 6)), RC(12, 3, 44, 8, g(0, 0, 12, 3)), RC(7, 12, 11, 24, d(0, 0, 7, 12)), RC(45, 12, 49, 24, d(0, 0, 45, 12)),
+    E(28, 36, 6, 6, g), E(28, 36, 2.6, 2.6, '#e8283c'), RC(15, 13, 24, 19, INK), RC(31, 13, 40, 19, INK), E(18.5, 16, 2.6, 2.2, '#4affc0'), E(34.5, 16, 2.6, 2.2, '#4affc0'),
+    RC(19, 22, 37, 25, INK), RC(22, 22, 24, 25, '#e0c890'), RC(27, 22, 29, 25, '#e0c890'), RC(32, 22, 34, 25, '#e0c890'), LN(38, 27, 34, 33, 1, '#5a4a2a'), LN(16, 40, 21, 43, 1, '#5a4a2a')]); },
+  dragon: () => { const f = SH(['#ff8a5a', '#e0401a', '#9a200a']), b = SH(['#ffe7a0', '#ffc24a', '#d08a1a']), w = SH(['#c83a5a', '#8a1a3a', '#5a0a24']); return paint(56, 56, [
+    P((x, y) => y > 3 && y < 34 && x > 30 && x < 55 && y < 3 + (x - 30) * 1.4 && y > (x - 30) * 0.45 - 2 + ((x % 8) < 4 ? 0 : 3), (x, y) => w(0.2, 0.2, x, y)),
+    E(34, 40, 16, 12, f), E(31, 43, 10, 8, b), E(47, 45, 8, 4, f, 0.5), P((x, y) => x > 49 && x < 56 && Math.abs(y - 50) < (56 - x) * 0.8, '#ffd23f'),
+    E(27, 51, 6, 4, f), E(43, 51, 6, 4, f), LN(29, 34, 20, 22, 9, '#e0401a'), E(18, 19, 12, 10, f), E(8, 23, 8, 6, f), E(8, 27, 6, 2.6, b),
+    LN(20, 11, 27, 3, 3, '#fff3a0'), LN(26, 13, 35, 8, 3, '#fff3a0'), E(18, 17, 3.4, 3.2, '#fff36a'), E(17, 17.4, 1.2, 2.4, INK), LN(13, 12, 23, 15, 2, INK),
+    E(3, 21, 1.4, 1.4, INK), RC(4, 26, 6, 29, '#ffffff'), RC(9, 26, 11, 29, '#ffffff')]); },
+  demon: () => { const f = SH(['#ff5a5a', '#c81828', '#7a0a1a']), d = SH(['#6a3a5a', '#46203c', '#2a1024']), h = SH(['#ffffff', '#ffe7c0', '#c9a878']); return paint(56, 56, [
+    P((x, y) => y > 14 && y < 42 && Math.abs(x - 28) > 13 && Math.abs(x - 28) < 27 && y < 14 + (27 - Math.abs(x - 28)) * 2.2 && y > 14 + ((Math.abs(x - 28) % 7) < 3.5 ? 0 : 3), (x, y) => d(0.2, 0, x, y)),
+    E(20, 49, 7, 6, d), E(36, 49, 7, 6, d), E(28, 38, 13, 13, f), E(28, 22, 14, 13, f),
+    P((x, y) => y > 1 && y < 16 && Math.abs(x - (13 - (16 - y) * 0.25)) < (y - 1) * 0.28, h(0, 0, 0, 0)), P((x, y) => y > 1 && y < 16 && Math.abs(x - (43 + (16 - y) * 0.25)) < (y - 1) * 0.28, h(0.4, 0.4, 0, 0)),
+    E(21, 20, 4.4, 3.2, '#ffd23f', 0.35), E(34, 20, 4.4, 3.2, '#ffd23f', -0.35), E(20, 20.4, 1.2, 2.6, INK), E(33, 20.4, 1.2, 2.6, INK),
+    E(27, 29, 8, 3.6, '#3a0010'), RC(21, 26, 24, 30, '#ffffff'), RC(30, 26, 33, 30, '#ffffff'), LN(42, 44, 52, 38, 2, '#c81828'), P((x, y) => x > 47 && x < 55 && y > 32 && y < 40 && x + y > 86, '#c81828')]); },
+  ninja: () => { const c = SH(['#4a4a7a', '#2e2a54', '#1a1634']), sk = SH(['#ffe0c0', '#f4bc8a', '#c88a5a']), r = SH(['#ff8a8a', '#e8283c', '#9e1230']); return paint(56, 56, [
+    LN(38, 16, 52, 10, 4, '#e8283c'), LN(38, 19, 53, 22, 3, '#c81830'), LN(40, 30, 50, 8, 2.6, '#d8e4f0'), LN(36, 36, 40, 30, 3.4, '#7a4a22'),
+    E(19, 49, 7, 6, c), E(37, 49, 7, 6, c), E(28, 38, 12, 13, c), RC(16, 38, 40, 42, r(0, 0, 16, 38)), E(14, 36, 5, 8, c, 0.5), E(42, 36, 5, 8, c, -0.5),
+    E(28, 20, 15, 14, c), RC(14, 16, 40, 24, sk(0, -0.4, 14, 16)), RC(14, 10, 42, 15, r(0, 0, 14, 10)), E(24, 12.6, 3, 2.2, '#ffd23f'),
+    E(21, 20, 2.6, 2.6, INK), E(31, 20, 2.6, 2.6, INK), E(20.2, 19, 0.8, 0.8, '#ffffff'), E(30.2, 19, 0.8, 0.8, '#ffffff'), LN(16, 16, 25, 18.6, 1.8, INK), LN(27, 18.6, 36, 16, 1.8, INK),
+    E(9, 37, 4, 4, sk), LN(9, 37, 3, 30, 2.4, '#d8e4f0')]); }
+};
+const BOSS_SPR = {};
+const bossSprite = (k) => BOSS_SPR[k] || (BOSS_SPR[k] = BOSS_ART[k]());
+function drawShotB(q, x) {
+  const y = q.y, r = q.r, t = time;
+  if (q.k === 'snow' || q.k === 'big') { disc(x, y, r + 2, '#ff3d5e'); disc(x, y, r + 0.8, INK); disc(x, y, r, '#f4fbff'); disc(x + r * 0.25, y + r * 0.3, r * 0.55, '#c4dcf4'); disc(x - r * 0.35, y - r * 0.35, r * 0.3, '#ffffff'); ctx.fillStyle = '#9ab8dc'; for (let k = 0; k < 3; k++) { const a = -t * 9 + k * 2.1; ctx.fillRect(x + Math.cos(a) * r * 0.55 - 0.5, y + Math.sin(a) * r * 0.55 - 0.5, 1.5, 1.5); } }
+  else if (q.k === 'candy') { disc(x, y, r + 0.8, INK); disc(x, y, r, '#ff4f9a'); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 0.55, -t * 8, -t * 8 + 4); ctx.stroke(); }
+  else if (q.k === 'rock') { ctx.save(); ctx.translate(x, y); ctx.rotate(-t * 8); ctx.fillStyle = INK; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.fillStyle = '#c0906a'; ctx.fillRect(-r + 1, -r + 1, r * 2 - 2, r * 2 - 2); ctx.fillStyle = '#e8c4a0'; ctx.fillRect(-r + 1.5, -r + 1.5, r, 2); ctx.fillStyle = '#86604a'; ctx.fillRect(0, 0, 2.5, 2.5); ctx.restore(); }
+  else if (q.k === 'wave') { for (let k = 0; k < 3; k++) { const h = 8 - k * 2.2; ctx.fillStyle = INK; ctx.fillRect(x - 5 + k * 4, GY - h - 1, 5, h + 1); ctx.fillStyle = k ? '#ff9a4a' : '#ff3d5e'; ctx.fillRect(x - 4 + k * 4, GY - h, 3, h); } }
+  else if (q.k === 'fist') { ctx.fillStyle = INK; ctx.fillRect(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2); ctx.fillStyle = '#ff5a5a'; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#e0c890'; ctx.fillRect(x - r + 1, y - r + 1, r * 2 - 2, r * 2 - 2); ctx.fillStyle = '#86703e'; for (let k = 0; k < 3; k++) ctx.fillRect(x - r + 1, y - r + 3 + k * 3, 4, 1); ctx.fillStyle = 'rgba(224,200,144,0.45)'; ctx.fillRect(x + r + 1, y - 3, 6, 2); ctx.fillRect(x + r + 2, y + 2, 8, 2); }
+  else if (q.k === 'fire' || q.k === 'imp') { const c = q.k === 'fire' ? ['#ff5a1f', '#ffd23f'] : ['#c81828', '#ff8a3a'], d = q.vx < 0 ? 1 : -1; glow(x, y, r * 2.6, c[0], 0.5); for (let k = 3; k >= 1; k--) disc(x + d * k * 3, y + Math.sin(t * 25 + k) * 1.2, r * (1 - k * 0.2), c[0]); disc(x, y, r + 0.6, c[0]); disc(x - d, y, r * 0.6, c[1]); disc(x - d * 1.4, y, r * 0.3, '#ffffff'); }
+  else if (q.k === 'star') { ctx.save(); ctx.translate(x, y); ctx.rotate(-t * 16); ctx.fillStyle = INK; ctx.fillRect(-r - 1.5, -2, r * 2 + 3, 4); ctx.fillRect(-2, -r - 1.5, 4, r * 2 + 3); ctx.fillStyle = '#e8f0fa'; ctx.fillRect(-r - 0.5, -1, r * 2 + 1, 2); ctx.fillRect(-1, -r - 0.5, 2, r * 2 + 1); ctx.fillStyle = '#ff3d5e'; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
+}
+const warnSign = (x) => { if (Math.floor(time * 6) % 2) return; ctx.fillStyle = INK; ctx.fillRect(x - 9, GY - 36, 18, 20); ctx.fillStyle = '#ffd23f'; ctx.fillRect(x - 7.5, GY - 34.5, 15, 17); ctx.fillStyle = '#c4132c'; ctx.fillRect(x - 1.5, GY - 32, 3, 8); ctx.fillRect(x - 1.5, GY - 21.5, 3, 3); };
+function drawBoss2(cam) {
+  const b = world.boss, p = world.p, d = BOSSES[b.kind], spr = bossSprite(b.kind), sx = p.x + b.x - cam;
+  for (const q of world.balls) drawShotB(q, Math.round((p.x + q.dx - cam) * 2) / 2);
+  if (b.st === 'enter' && b.t <= 0.7) { warnSign(b.side > 0 ? W - 14 : 14); return; }
+  if (b.st === 'dying' && b.t > 1.4) return;
+  const act = b.st === 'act' ? d.cyc[b.step % d.cyc.length] : null, kind = act && act[0];
+  const tele = (kind === 'charge' && b.t < 0.75) || (kind === 'clones' && b.t < 0.9) || (kind === 'hop' && !b.n);
+  const flip = b.st === 'hurt' || b.st === 'dying' ? b.vx > 0 : b.side < 0;
+  const one = (x, alpha, shadow) => {
+    const mid = x + d.w / 2;
+    if (shadow) { ctx.fillStyle = 'rgba(10,5,20,0.45)'; const sw = Math.max(8, 22 - b.y * 0.2); ctx.fillRect(mid - sw / 2, GY - 1.5, sw, 2.5); }
+    if (x > W + 30 || x < -40) return;
+    ctx.save(); ctx.translate(Math.round(mid * 2) / 2 + (tele ? Math.round(Math.sin(time * 70) * 2.4) / 2 : 0), GY - 14 - b.y - (kind ? Math.sin(time * 6) * 0.6 : 0));
+    if (b.st === 'hurt') ctx.rotate(Math.min(b.t, 1.3) * 12 * (b.vx > 0 ? 1 : -1));
+    if (flip) ctx.scale(-1, 1);
+    ctx.globalAlpha = alpha; ctx.drawImage(spr, -14, -14, 28, 28); ctx.globalAlpha = 1; ctx.restore();
+  };
+  if (b.under) { // butte de terre qui avance sous le sol
+    const mx = sx + d.w / 2, sh = b.n ? Math.round(Math.sin(time * 60) * 2) / 2 : 0, hh = b.n ? 7 : 5;
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(mx + sh, GY, 15, hh + 1, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#8a5a3a'; ctx.beginPath(); ctx.ellipse(mx + sh, GY, 13.5, hh, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#c0906a'; for (let k = 0; k < 6; k++) { const u = (time * 3 + k * 0.37) % 1; ctx.fillRect(mx - 14 + k * 5.5, GY - hh - u * 7, 2, 2); }
+    if (b.n) warnSign(mx);
+  } else if (kind === 'clones') {
+    for (let j = 0; j < 3; j++) { const x = sx + (j - b.k) * CLONE_GAP * b.side; if (j === b.k) one(x, 1, true); else one(x, 0.62 + 0.14 * Math.sin(time * 30 + j), false); }
+  } else {
+    if (b.kind === 'taupe' && b.y < -2) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, GY); ctx.clip(); one(sx, 1, false); ctx.restore(); ctx.fillStyle = '#8a5a3a'; ctx.fillRect(sx - 1, GY - 3, d.w + 2, 3); }
+    else one(sx, 1, true);
+    if (b.kind === 'ninja' && kind === 'charge') one(sx, 1, false);
+  }
+  if (b.st === 'hurt' || b.st === 'dying') for (let k = 0; k < 3; k++) { const a = time * 6 + k * 2.1; ctx.drawImage(STAR, Math.round(sx + d.w / 2 + Math.cos(a) * 12 - 4), Math.round(GY - 30 - b.y + Math.sin(a) * 3 - 4), 8, 8); }
+}
+
 // ---------- Carte du monde ----------
 const MAP_C = [[40, 98], [100, 58], [160, 100], [220, 58], [282, 98], [342, 58], [402, 100], [462, 58], [522, 98], [582, 58], [642, 100], [702, 58], [762, 98], [822, 58], [882, 100], [942, 58], [1002, 98], [1062, 58], [1122, 100], [1182, 58], [1242, 98], [1302, 58], [1362, 100], [1422, 58], [1482, 98], [1542, 58]], MAP_COL = ['#3fbf5a', '#a45cf0', '#ff4f9a', '#e8a03a', '#e0603a', '#4aa8ff', '#2fa84a', '#7a6ad8', '#ff6ab4', '#2a9ad8', '#ff5a1f', '#b08a6a', '#7aa83a', '#ff3ad0', '#e8b030', '#6a82c8', '#8a6ab0', '#c8602a', '#8ac4ff', '#8a4aff', '#e01818', '#d8a040', '#5ab83a', '#f08aaa', '#1fa850', '#ffb020'], MAP_K = 0.72;
 const MAP_ORDER = MAP_C.map((c, i) => i).sort((a, b) => MAP_C[a][1] - MAP_C[b][1]);
@@ -4395,7 +4587,8 @@ function drawRunEnd() {
   ctx.fillStyle = 'rgba(20,8,30,0.55)'; ctx.fillRect(0, 0, W, H);
   const r = runInfo || { victory: false, depth: 0, lost: 0, coins: 0, best: 0, n: 1, t: 1 }, rows = [];
   rows.push(['NIVEAUX REUSSIS : ' + r.depth, '#2b1d3a']);
-  rows.push([r.victory ? 'PIECES GARDEES : ' + r.coins : 'ATOUTS PERDUS : ' + r.lost, '#2b1d3a']);
+  rows.push(['ATOUTS ' + (r.victory ? 'GAGNES : ' : 'PERDUS : ') + r.lost, '#2b1d3a']);
+  if (r.kept) rows.push(['PIECES GARDEES : ' + r.coins, '#2b1d3a']);
   rows.push(['RECORD : ' + r.best + '/' + LEVELS.length + (r.depth >= r.best && r.depth > 0 ? '  NOUVEAU !' : ''), '#c98a00']);
   const ph = 56 + rows.length * 14 + 26, y0 = Math.round((H - ph) / 2);
   panel(40, y0, 240, ph);
@@ -4438,9 +4631,10 @@ function drawMap() {
   txt('RUN ' + (RS.runs + 1) + (G.run.depth ? ' - NIV. ' + G.run.depth : ''), 6, 24, '#ffffff', 'left');
   ctx.drawImage(COINF[0], 250, 5); txt(String(G.wallet), 314, 6, '#ffd23f', 'right');
   ctx.drawImage(STAR, 250, 16, 8, 8); txt(String(bank), 314, 17, '#8fe3ff', 'right');
+  if (tokens > 0) txt('JETONS ' + tokens, 314, 28, '#8cec78', 'right');
   const L = LEVELS[mapSel], locked = mapSel > G.unlocked;
   panel(70, 146, 180, 16);
-  txt(locked ? 'VERROUILLE : TERMINE LE NIVEAU ' + mapSel : (mapSel + 1) + '. ' + L.title + (L.boss === true ? '  + BOSS' : ''), 160, 150, locked ? '#756f98' : '#2b1d3a', 'center');
+  txt(locked ? 'VERROUILLE : TERMINE LE NIVEAU ' + mapSel : (mapSel + 1) + '. ' + L.title + (L.boss ? '  + BOSS' : ''), 160, 150, locked ? '#756f98' : '#2b1d3a', 'center');
 }
 
 
@@ -4554,6 +4748,7 @@ function drawPads(cam) {
   const c = hz().pad;
   for (const pd of (LEVEL.pads || [])) {
     const x = pd.x - cam; if (x > W + 10 || x + pd.w < -10) continue;
+    if (pd === LEVEL.pads[0]) { ctx.fillStyle = 'rgba(43,29,58,0.78)'; ctx.fillRect(x + pd.w / 2 - 36, GY - 46, 72, 23); txt('REBONDIS !', x + pd.w / 2, GY - 40, '#ffd23f', 'center'); txt('NE SAUTE PAS', x + pd.w / 2, GY - 30, '#ffffff', 'center'); } // repère au premier tremplin de chaque niveau
     const sq = Math.abs(Math.sin(time * 5)) * 1.5, ty = GY - 8 + sq;
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 3, GY); for (let i = 0; i < 5; i++) ctx.lineTo(x + (i % 2 ? 4 : pd.w - 4), GY - (i + 1) * (8 - sq) / 5); ctx.lineTo(x + pd.w / 2, ty); ctx.stroke();
     ctx.strokeStyle = '#d8d8f0'; ctx.lineWidth = 1.2; ctx.stroke();
@@ -4853,13 +5048,13 @@ function drawHUD() {
     ctx.drawImage(i >= G.maxLives ? HEARTG : HEART, 6 + i * 11, 4);
   }
   ctx.globalAlpha = 1;
-  let ix = 6; for (const p of PERKS) if (G.perks[p.id]) { ctx.drawImage(icon(p.id, p.color), ix, 17); ix += 17; }
+  let ix = 6; for (const p of PERKS) if (G.perks[p.id] || G.boost[p.id]) { ctx.drawImage(icon(p.id, p.color), ix, 17); ix += 17; }
   if (world.arena && world.boss) {
-    const hp = world.boss.hp;
+    const hp = world.boss.hp, max = LEVEL.boss === true ? BOSS_HP : world.boss.max, step = Math.min(28, 120 / max);
     ctx.fillStyle = INK; ctx.fillRect(96, 3, 128, 15);
     ctx.fillStyle = '#3a2a5a'; ctx.fillRect(97, 4, 126, 13);
-    for (let i = 0; i < 4; i++) { ctx.globalAlpha = i < hp ? 1 : 0.22; ctx.drawImage(HEARTP, 106 + i * 28, 5, 12, 12); ctx.globalAlpha = 1; }
-    txt('LE CLOWN', 160, 21, '#ffd23f', 'center');
+    for (let i = 0; i < max; i++) { ctx.globalAlpha = i < hp ? 1 : 0.22; ctx.drawImage(HEARTP, 160 - (max * step) / 2 + i * step + (step - 12) / 2, 5, 12, 12); ctx.globalAlpha = 1; }
+    txt(bossName(), 160, 21, '#ffd23f', 'center');
   } else {
     const pc = state === 'win' ? 100 : pct();
     ctx.fillStyle = INK; ctx.fillRect(96, 5, 128, 9);
@@ -4942,7 +5137,7 @@ function render() {
     rows.push(['TOTAL : ' + G.wallet, '#2b1d3a']);
     const ph = 52 + rows.length * 14 + 24;
     panel(30, 20, 260, ph);
-    txt(LEVEL.boss === true ? 'CLOWN VAINCU !' : 'NIVEAU TERMINE', 160, 30, '#3fbf5a', 'center', F16);
+    txt(LEVEL.boss === true ? 'CLOWN VAINCU !' : LEVEL.boss ? 'BOSS VAINCU !' : 'NIVEAU TERMINE', 160, 30, '#3fbf5a', 'center', F16);
     rows.forEach((r, i) => txt(r[0], 160, 58 + i * 14, r[1], 'center'));
     if (state === 'win' && winT > 0.8 && Math.floor(time * 2) % 2 === 0) txt(G.level >= LEVELS.length - 1 ? 'TOUCHE : FIN DE LA RUN' : runFirst ? 'TOUCHE : CHOISIR UN ATOUT' : LEVEL.chest ? 'TOUCHE : OUVRIR LE COFFRE' : 'TOUCHE : CARTE DU MONDE', 160, 58 + rows.length * 14 + 6, '#2b1d3a', 'center');
   }
@@ -4965,7 +5160,7 @@ function press() {
   initAudio();
   holding = true;
   if (state === 'title') { if (hasSave) goMap(); else newGame(); oink(); }
-  else if (state === 'map') mapClick();
+  else if (state === 'map') { if (shopEl.hidden) mapClick(); }
   else if (state === 'intro') beginLevel();
   else if (state === 'play') pressQ = true;
   else if (state === 'shoot') westPress();
@@ -5006,6 +5201,7 @@ window.addEventListener('keydown', (e) => {
   if (TEST && e.code === 'Escape') { exitTest(); return; }
   if (e.code === 'KeyM') { toggleSound(); return; }
   if (state === 'map') {
+    if (!shopEl.hidden) { if (e.code === 'Escape') closeShop(); return; }
     if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') mapMove(-1);
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') mapMove(1);
@@ -5029,7 +5225,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) release(); else if (e.code === 'ArrowDown' || e.code === 'KeyS') duckHeld = false; });
 function restartLevel() {
-  if (state !== 'play' && state !== 'dead' && state !== 'cont' && state !== 'shoot') return;
+  if (state !== 'play' && state !== 'dead' && state !== 'shoot') return; // pas depuis l'écran « plus de cœurs » : ce serait un continue gratuit
   initAudio(); beginLevel(); oink();
 }
 const rst = document.getElementById('rst'), nwb = document.getElementById('new'), snd = document.getElementById('snd');
@@ -5037,7 +5233,7 @@ let nwTimer = 0;
 rst.addEventListener('click', () => { restartLevel(); cv.focus({ preventScroll: true }); });
 nwb.addEventListener('click', () => {
   if (!nwTimer) {
-    nwb.textContent = 'Atouts et pièces perdus. Re-clique'; nwTimer = setTimeout(() => { nwTimer = 0; nwb.textContent = 'Nouvelle run'; }, 3500);
+    nwb.textContent = state === 'cont' ? 'Atouts et pièces perdus. Re-clique' : 'Atouts perdus. Re-clique'; nwTimer = setTimeout(() => { nwTimer = 0; nwb.textContent = 'Nouvelle run'; }, 3500);
     return;
   }
   clearTimeout(nwTimer); nwTimer = 0; nwb.textContent = 'Nouvelle run';
@@ -5047,10 +5243,10 @@ function toggleSound() { initAudio(); muted = !muted; snd.textContent = 'Son : '
 snd.addEventListener('click', toggleSound);
 mapPlay.addEventListener('click', () => { initAudio(); playFromMap(); });
 mapSave.addEventListener('click', () => { initAudio(); doSave(); });
-mapHeart.addEventListener('click', () => { initAudio(); buyHeart(); });
-mapStart.addEventListener('click', () => { initAudio(); buyStart(); });
+mapShop.addEventListener('click', () => { initAudio(); openShop(); });
+document.getElementById('shopClose').addEventListener('click', () => { closeShop(); });
 tbPlay.addEventListener('click', () => { initAudio(); if (state !== 'title') return; if (hasSave) goMap(); else newGame(); oink(); });
-tbRun.addEventListener('click', () => { initAudio(); if (state !== 'title') return; if (runEmpty() && G.wallet <= 0) startNewRun(); else confirmTap(tbRun, 'Abandonner ? Atouts et pièces perdus. Retouche.', () => { startNewRun(); }, 'Nouvelle run'); });
+tbRun.addEventListener('click', () => { initAudio(); if (state !== 'title') return; if (runEmpty()) startNewRun(); else confirmTap(tbRun, 'Atouts perdus, pièces gardées. Retouche.', () => { startNewRun(); }, 'Nouvelle run'); });
 tbWipe.addEventListener('click', () => { initAudio(); if (state !== 'title') return; confirmTap(tbWipe, 'Tout effacer ? Retouche pour confirmer.', () => { wipeAll(); toast('PROGRESSION EFFACÉE', '#ff6a8a'); syncTitleBar(); }, 'Tout effacer'); });
 contYes.addEventListener('click', doContinue);
 contNo.addEventListener('click', giveUp);
@@ -5443,15 +5639,15 @@ function edTest(i) {
     let t = b.starts[i]; for (let k = 1; k <= 6 && t - 1 > 0 && clear(t - 1); k++) t--;
     startX = Math.max(0, t * TILE);
   }
-  TEST = { L: b.L, startX, keep: { perks: G.perks, bonus: G.bonus, lives: G.lives, maxLives: G.maxLives, cp: G.cp, snap: G.snap, level: G.level, wallet: G.wallet } };
-  G.perks = {}; G.bonus = 0;
+  TEST = { L: b.L, startX, keep: { perks: G.perks, bonus: G.bonus, lives: G.lives, maxLives: G.maxLives, cp: G.cp, snap: G.snap, level: G.level, wallet: G.wallet, boost: G.boost } };
+  G.perks = {}; G.bonus = 0; G.boost = {};
   edEl.hidden = true; edStageEls().forEach((e, k) => { if (e && k < 2) e.hidden = false; }); edBackBtn.hidden = false;
   initAudio(); beginLevel(); cv.focus({ preventScroll: true });
 }
 function exitTest() {
   if (!TEST) return; const k = TEST.keep; TEST = null;
-  G.perks = k.perks; G.bonus = k.bonus; G.lives = k.lives; G.maxLives = k.maxLives; G.cp = k.cp; G.snap = k.snap; G.level = k.level; G.wallet = k.wallet;
-  setLevel(LEVELS[G.level].shooter ? 0 : G.level); world = createWorld(LEVEL, G.perks, -1, null); particles = []; chunks = []; toasts = []; holding = false; pressQ = false;
+  G.perks = k.perks; G.bonus = k.bonus; G.lives = k.lives; G.maxLives = k.maxLives; G.cp = k.cp; G.snap = k.snap; G.level = k.level; G.wallet = k.wallet; G.boost = k.boost;
+  setLevel(LEVELS[G.level].shooter ? 0 : G.level); world = createWorld(LEVEL, perksNow(), -1, null); particles = []; chunks = []; toasts = []; holding = false; pressQ = false;
   edBackBtn.hidden = true; contEl.hidden = true; state = 'edit';
   edStageEls().forEach((e, i) => { if (e && i < 2) e.hidden = true; }); edEl.hidden = false; edRefresh(); window.scrollTo(0, 0);
 }
@@ -5480,7 +5676,7 @@ edBackBtn.addEventListener('click', () => { exitTest(); });
     while (t < LEVEL.endX / TILE - 4 && (gapTiles.has(t) || busyTiles.has(t) || gapTiles.has(t + 1) || gapTiles.has(t + 2))) t++;
     const p = world.p; p.x = t * TILE; p.y = GY - PS; p.vy = 0; p.grounded = true; world.inv = 1; cv.focus({ preventScroll: true });
   });
-  q('adWin').addEventListener('click', () => { if (state === 'shoot' && SG) { SG.wave = WAVES.length - 1; SG.phase = 'won'; SG.wonT = 2; return; } if (state !== 'play') return; if (LEVEL.boss === true) { world.p.x = LEVEL.endX; cv.focus({ preventScroll: true }); } else { world.p.x = LEVEL.endX; } });
+  q('adWin').addEventListener('click', () => { if (state === 'shoot' && SG) { SG.wave = WAVES.length - 1; SG.phase = 'won'; SG.wonT = 2; return; } if (state !== 'play') return; if (LEVEL.boss) { world.p.x = LEVEL.endX; cv.focus({ preventScroll: true }); } else { world.p.x = LEVEL.endX; } });
 })();
 </script>
 
