@@ -1,7 +1,7 @@
 {
  "name": "Groink Dash",
  "short_name": "Groink Dash",
- "description": "Mini-jeu pixel art : 26 mondes, boss, atouts et atelier de niveaux.",
+ "description": "Mini-jeu pixel art : 28 mondes, boss, atouts et atelier de niveaux.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
