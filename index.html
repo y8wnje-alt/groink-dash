@@ -140,8 +140,6 @@ h1 {
   .card .desc { font-size: 12px; }
   .card .key { top: -3px; left: auto; right: -3px; }
 }
-.admin { margin: 10px 0; padding: 10px 12px; border: 3px dashed #e0304a; border-radius: 12px; background: #fff0f3; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; }
-.admin button, .admin select { font: inherit; padding: 4px 8px; }
 .bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .hint { margin: 0; font-weight: 700; min-width: 0; flex: 1 1 280px; }
@@ -190,58 +188,75 @@ button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); out
   .btns button { padding: 8px 12px; font-size: 13px; }
   .mapbar { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; gap: 6px; }
   .mapbar button { padding: 6px 10px; font-size: 12px; }
-  body:has(.editor:not([hidden])) { padding: 8px; }
-  body:has(.editor:not([hidden])) #phMenu { display: none; }
 }
 @media (pointer: coarse) and (orientation: portrait) { .hint { display: none; } .turn { display: block !important; } }
-.editor { background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.edhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.edhead h2 { margin: 0; font-family: var(--font-display); font-size: clamp(10px, 2.4vw, 16px); color: var(--pink); text-shadow: 2px 2px 0 var(--ink); }
-.editor h3 { margin: 0 0 6px; font: 400 9px/1.4 var(--font-display); color: var(--ink); }
+.editor { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #241a3a; color: var(--paper); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); user-select: none; -webkit-user-select: none; }
+.editor[hidden] { display: none; }
+.editor button { color: var(--ink); }
+.gdtop { display: flex; align-items: center; gap: 6px; padding: 5px 6px; background: #160f24; }
+.gdb { font-size: 14px; padding: 5px 10px; min-width: 36px; min-height: 34px; box-shadow: 2px 2px 0 #000; background: #8fe3ff; white-space: nowrap; }
+.gdb.play { background: #7be060; }
+.gdpos { flex: 1 1 60px; min-width: 40px; accent-color: #7be060; }
+.gdview { position: relative; flex: 1 1 0; min-height: 110px; }
+.gdcv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; cursor: crosshair; outline-offset: -3px; }
+.gdmsg { position: absolute; left: 8px; right: 8px; top: 4px; margin: 0 auto; max-width: 560px; padding: 5px 10px; border-radius: 8px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font-weight: 800; font-size: 12px; pointer-events: none; }
+.gdmsg.ok { background: #dcf8dc; } .gdmsg.bad { background: #ffe3e3; } .gdmsg.warn { background: #fff3c4; }
+.gdbot { display: flex; gap: 6px; padding: 5px 6px; background: #3a2c5c; align-items: stretch; }
+.gdmodes { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.gdmode { font-size: 12px; padding: 4px 8px; box-shadow: 2px 2px 0 #000; background: #cfc8dc; }
+.gdmode.on { background: var(--sun); }
+.gdmode.swipe { align-self: center; min-height: 48px; }
+.gdmid { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.gdtabs { display: flex; gap: 4px; overflow-x: auto; }
+.gdtab { font-size: 11px; padding: 3px 9px; box-shadow: none; background: #cfc8dc; white-space: nowrap; }
+.gdtab.on { background: var(--sun); }
+.gdpal { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 3px; }
+.gdpal[hidden], .gdtabs[hidden], .gdsel[hidden] { display: none; }
+.gdobj { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px; width: 66px; background: #b9c4ea; box-shadow: none; }
+.gdobj canvas { width: 40px; height: 32px; image-rendering: pixelated; }
+.gdobj small { font-weight: 800; font-size: 9px; line-height: 1.1; text-align: center; }
+.gdobj.on { background: var(--sun); }
+.gdsel { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; min-height: 72px; align-content: center; max-height: 104px; overflow: auto; }
+.gdsel b { font-size: 13px; }
+.gdparam { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; background: #241a3a; border-radius: 8px; padding: 2px 5px; }
+.gdparam output { min-width: 2.6em; text-align: center; }
+.gdparam .gdb { min-width: 30px; min-height: 28px; padding: 2px 8px; }
+.gdhint { margin: 0; font-weight: 700; font-size: 12px; }
+.gdmenu { position: absolute; inset: 0; z-index: 2; overflow: auto; padding: 12px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; gap: 10px; }
+.gdmenu[hidden] { display: none; }
+.gdmenu h2 { margin: 0 auto 0 0; font-family: var(--font-display); font-size: 14px; color: var(--pink); }
+.gdmenu .gdb { font-size: 13px; }
 .edset { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-weight: 800; font-size: 14px; }
-.edset label, .edbar label { display: inline-flex; align-items: center; gap: 6px; }
-.edset input[type=text], .editor select, .editor input[type=number] { font: inherit; font-weight: 800; padding: 4px 6px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); }
+.edset label, .edbar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.edset input[type=text], .editor select { font: inherit; font-weight: 800; padding: 4px 6px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); }
 .edset input[type=text] { width: 12em; }
 .edset .chk input { width: 20px; height: 20px; }
-.edmap { width: 100%; height: 60px; border: 3px solid var(--ink); border-radius: 8px; image-rendering: pixelated; }
 .edinfo { font-weight: 800; font-size: 13px; color: #6a5a80; }
-.edcols { display: grid; grid-template-columns: 300px 1fr; gap: 12px; align-items: start; }
-.edpal { display: flex; flex-wrap: wrap; gap: 6px; }
-.edadd { font-size: 12px; padding: 4px 8px; border-left: 8px solid var(--c); background: #fff; text-align: left; }
-.edlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
-.edrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: #fff; border: 3px solid var(--ink); border-left: 10px solid var(--c); border-radius: 8px; padding: 4px 8px; font-weight: 800; font-size: 13px; cursor: pointer; }
-.edrow.sel { background: #ffe9f4; border-color: var(--pink); }
-.edrow.fail { background: #ffe3e3; border-color: #e0304a; }
-.ednum { font: 400 8px var(--font-display); color: #6a5a80; min-width: 2.2em; }
-.edname { min-width: 8em; }
-.edparams { display: flex; flex-wrap: wrap; gap: 4px 10px; flex: 1; }
-.edparams label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
-.edparams input { width: 5.6em; padding: 2px 4px; }
-.edtools { display: flex; gap: 4px; }
-.edmini { padding: 2px 8px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
-.edempty { font-weight: 800; color: #6a5a80; padding: 8px; }
 .edbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.edbar button { font-size: clamp(11px, 1.8vw, 14px); padding: 6px 12px; }
-.edmsg { margin: 0; min-height: 2.6em; padding: 6px 10px; border-radius: 8px; border: 3px solid var(--ink); background: #fff; font-weight: 800; font-size: 13px; }
-.edmsg.ok { background: #dcf8dc; } .edmsg.bad { background: #ffe3e3; } .edmsg.warn { background: #fff3c4; }
 .edcode { width: 100%; font: 12px ui-monospace, monospace; border: 3px solid var(--ink); border-radius: 8px; padding: 6px; resize: vertical; }
-.edtabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.edtab { font-size: 12px; padding: 4px 10px; box-shadow: 2px 2px 0 var(--ink); background: #fff; }
-.edtab.on { background: var(--sun); }
-.edpal { display: grid; grid-template-columns: 1fr; gap: 6px; max-height: 470px; overflow: auto; padding: 2px 4px 4px 0; }
-.edcard { display: grid; grid-template-columns: 120px 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; padding: 4px 6px; border-left: 8px solid var(--c); background: #fff; font-size: 12px; box-shadow: 2px 2px 0 var(--ink); }
-.edcard .edthumb { grid-row: 1 / 3; width: 120px; height: 56px; border-radius: 4px; border: 2px solid var(--ink); image-rendering: pixelated; align-self: center; }
-.edcard small { font-weight: 700; font-size: 11px; color: #6a5a80; line-height: 1.25; }
-.edins { margin: 0; font-weight: 800; font-size: 12px; color: var(--pink); }
-.ednote { flex-basis: 100%; font-weight: 700; font-size: 11px; color: #6a5a80; padding-left: 3.2em; }
-@media (max-width: 700px) { .edpal { max-height: 340px; grid-template-columns: 1fr 1fr; } .edcard { grid-template-columns: 1fr; } .edcard .edthumb { grid-row: auto; width: 100%; height: auto; aspect-ratio: 120 / 56; } .edcard small { display: none; } }
-@media (max-width: 700px) { .edcols { grid-template-columns: 1fr; } .edlist { max-height: 360px; } .edname { min-width: 6em; } }
+#edStop { position: fixed; z-index: 7; left: 8px; bottom: 8px; padding: 6px 12px; font-size: 13px; }
+#edStop[hidden] { display: none; }
+#skins, #news { position: fixed; inset: 0; z-index: 8; overflow: auto; justify-content: safe center; background: #2b1d3a; color: #fff0f8; padding: 10px; }
+.skin, .skin b, .skin small { color: var(--ink); }
+@media (max-height: 520px) { .skgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .skin { padding: 4px; gap: 2px; } .skin .skface { width: 40px; height: 40px; } .skin b { font-size: 11px; } .skin small { font-size: 9.5px; } #skins h2, #skins p { margin: 0; } }
+@media (max-width: 520px) { .gdtop { gap: 3px; padding: 5px 3px; } .gdtop .gdb { font-size: 12px; padding: 4px 5px; min-width: 28px; } .gdpos { min-width: 24px; } .skgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.skgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; width: 100%; max-width: 900px; }
+.skin { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; background: #fff; touch-action: pan-y; }
+.skin .skface { width: 56px; height: 56px; image-rendering: pixelated; }
+.skin b { font-size: 13px; }
+.skin small { font-weight: 700; font-size: 11px; line-height: 1.25; text-align: center; }
+.skin.on { background: #dcf8dc; }
+.skin.locked .skface { filter: brightness(0.25); }
+.skin:disabled { opacity: 0.8; }
+.skbar { display: block; width: 100%; height: 6px; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.skbar i { display: block; height: 100%; background: #3fbf5a; }
+#news ul { text-align: left; font-weight: 800; font-size: 14px; max-width: 460px; margin: 0; padding-left: 20px; line-height: 1.5; }
 </style>
 
 <main class="wrap">
   <header>
     <h1>Groink Dash</h1>
-    <p class="sub">Cours, saute, vole : 28 mondes, 8 boss, 13 atouts et ton propre atelier de niveaux.</p>
+    <p class="sub">Cours, saute, vole : 28 mondes, 8 boss, 13 atouts, 12 skins et ton propre atelier de niveaux.</p>
     <p class="turn" style="display:none;margin:6px 0 0;font-weight:800">Tourne ton téléphone pour jouer en grand.</p>
   </header>
   <button id="phMenu" type="button" aria-label="Menu">&#9776;</button>
@@ -267,10 +282,26 @@ button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); out
       <div class="cards" id="shopCards"></div>
       <button type="button" id="shopClose">Retour à la carte</button>
     </div>
+    <div class="perks" id="skins" hidden>
+      <h2>Vestiaire de Groink</h2>
+      <p id="skinInfo"></p>
+      <div class="skgrid" id="skinCards"></div>
+      <button type="button" id="skinClose">Retour à la carte</button>
+    </div>
+    <div class="perks" id="news" hidden>
+      <h2>Nouveautés</h2>
+      <ul>
+        <li>L'araignée remplace le dino : un appui et Groink file au plafond ou redescend au sol.</li>
+        <li>Les passages concernés ont été redessinés.</li>
+        <li>Tes niveaux d'atelier avec ce portail passent aussi en araignée : revérifie-les.</li>
+      </ul>
+      <button type="button" id="newsOk">C'est parti</button>
+    </div>
     <div class="mapbar" id="mapbar" hidden>
       <button type="button" id="mapPlay">Jouer</button>
       <button type="button" id="mapSave" class="alt">Épargner</button>
       <button type="button" id="mapShop" class="alt">Boutique</button>
+      <button type="button" id="mapSkins" class="alt">Skins</button>
       <button type="button" id="mapEdit" class="alt">Créer un niveau</button>
     </div>
     <div class="mapbar" id="titlebar" hidden>
@@ -281,6 +312,7 @@ button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); out
     </div>
   </div>
   <section class="editor" id="editor" hidden aria-label="Atelier de niveaux"></section>
+  <button id="edStop" type="button" class="alt" hidden>■ Éditeur</button>
   <div class="bar">
     <p class="hint">Espace, flèche haut, clic ou toucher pour sauter. Reste appuyé pour enchaîner les sauts. Touche R : recommencer le niveau depuis le début. Niveau 4 : clique ou touche les bandits pour tirer, R pour recharger.</p>
     <div class="btns">
@@ -294,26 +326,13 @@ button:focus-visible, #game:focus-visible { outline: 3px dashed var(--pink); out
   </div>
 </main>
 
-<div class="admin" id="admin" hidden>
-  <b>MODE ADMIN</b>
-  <label><input type="checkbox" id="adGod"> Invincible</label>
-  <label>Vitesse <select id="adSpd"><option value="0.7">x0.7</option><option value="0.85">x0.85</option><option value="1" selected>x1</option><option value="1.15">x1.15</option><option value="1.3">x1.3</option></select></label>
-  <label>Aller à <select id="adPos"><option value="0">début</option><option value="25">25 %</option><option value="50">50 %</option><option value="75">75 %</option><option value="92">fin</option></select></label>
-  <button type="button" id="adGo">Aller</button>
-  <button type="button" id="adWin">Finir le niveau</button>
-  <button type="button" id="adUnlock">Tout débloquer</button>
-  <button type="button" id="adPerks">Tous les atouts</button>
-  <button type="button" id="adCoins">+500 pièces</button>
-  <button type="button" id="adHide">Fermer</button>
-</div>
 <script>
 // ==== CORE BEGIN ====
 const TILE = 16, GY = 148, PS = 14, SPEED = 128, GRAV = 1000, JUMP = 250, DT = 1 / 120;
-// Phases façon Geometry Dash : 1 vaisseau, 2 wave, 3 boule, 4 dino. Zones de la carte (x0..x1) comme les zones de vitesse : le mode est une fonction de la position du héros.
-const CEIL = GY - 7 * TILE, SHIP_UP = 640, SHIP_DN = 540, SHIP_VU = 112, SHIP_VD = 140, BALL_G = 1150, DINO_G = 1.1, DINO_DIVE = 3.2, DUCK_H = 7;
+// Phases façon Geometry Dash : 1 vaisseau, 2 wave, 3 boule, 4 araignée. Zones de la carte (x0..x1) comme les zones de vitesse : le mode est une fonction de la position du héros.
+const CEIL = GY - 7 * TILE, SHIP_UP = 640, SHIP_DN = 540, SHIP_VU = 112, SHIP_VD = 140, BALL_G = 1150, SPIDER_G = 3200, SPIDER_V = 520;
 const PI_H = 12, PAD_V = 1.65, MV_H = 8, ROLL_W = 12, ROLL_H = 12, BOMB_F = 0.55, BOMB_E = 0.45, EMPTY = [];
 
-const ADMIN = { god: false, mult: 1 }; // mode test (jamais actif par défaut)
 const COYOTE = 0.07, BUFFER = 0.09, COYOTE_P = 0.14, BUFFER_P = 0.14; // tolérance de saut pour tous : un peu après le bord, un peu avant de toucher le sol (la prime « Pattes de velours » l'élargit)
 const RUNWAY = 4; // tuiles de terrain vierge ajoutées après chaque drapeau : le point de réapparition est toujours loin du prochain obstacle
 function levelBuilder() {
@@ -340,7 +359,7 @@ function levelBuilder() {
   o.ZN = (x0, x1, m) => o.zones.push({ x0: (x0 + o.off) * T, x1: (x1 + o.off) * T, m });                                         // zone de vitesse (courant, tapis) : x lent ou rapide
   o.PI = (x, w, per, ph) => o.pistons.push({ x: (x + o.off) * T, w: w * T, per, ph: ph - (o.off * T / SPEED) / per });                         // pics qui sortent du sol en rythme (ph en cycles)
   o.TRAJ = (x, ts) => ts.forEach(t => o.coins.push({ x: (x + o.off) * T + 128 * t, y: GY - (PAD_V * JUMP * t - 500 * (o.grav || 1) * t * t + 7), k: 'c' })); // pièces sur la trajectoire d'un tremplin
-  o.MO = (x0, x1, m) => o.modes.push({ x0: (x0 + o.off) * T, x1: (x1 + o.off) * T, m });                                         // zone de phase (1 vaisseau, 2 wave, 3 boule, 4 dino)
+  o.MO = (x0, x1, m) => o.modes.push({ x0: (x0 + o.off) * T, x1: (x1 + o.off) * T, m });                                         // zone de phase (1 vaisseau, 2 wave, 3 boule, 4 araignée)
   o.SC = (x, n = 1) => { for (let i = 0; i < n; i++) o.spikes.push({ x: (x + o.off + i) * T, y: CEIL, f: 1 }); };                 // pics qui pendent du plafond
   const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);                                                  // hasard reproductible : une variante = un seed
   // Vaisseau (m=1) ou wave (m=2) : colonnes de piliers (sol + plafond) qui laissent un passage de `gap` tuiles, de plus en plus décalé (`step` tuiles max).
@@ -372,15 +391,26 @@ function levelBuilder() {
     }
     const xe = x + IN + n * sp + OUT; o.MO(x, xe, 3); return xe;
   };
-  // Dino : cactus (pics, 1 ou 2) à sauter et ptérodactyles bas (oiseaux à 15 px, sans ondulation) sous lesquels il faut se baisser.
-  o.phaseDino = (x, n, sp, bird, seed) => {
-    const R = rng(seed * 15485863 + 5), IN = 6, OUT = 5;
+  // Araignée : un appui fait filer au plafond ou redescendre au sol. Les dangers changent de côté à chaque obstacle ; `br` % d'entre eux sont des passerelles au milieu du couloir.
+  o.phaseSpider = (x, n, sp, br, seed) => {
+    const R = rng(seed * 15485863 + 5), IN = 6, OUT = 5; let side = 0, slab = false; // côté occupé en arrivant : 0 sol, 1 plafond
     for (let i = 0; i < n; i++) {
-      const xc = x + IN + i * sp;
-      if (R() * 100 < bird) { o.BI(xc, 15, 30 + Math.floor(R() * 5) * 10); o.birds[o.birds.length - 1].wb = 0; }
-      else { const k = R() < 0.35 ? 2 : 1; o.S(xc, k); o.CA(xc - 1, k + 2); }
+      const xc = x + IN + i * sp, k = R() < 0.35 ? 2 : 1, safe = side ? 8 : 104;
+      if (!slab && i > 0 && sp >= 6 && R() * 100 < br) { // passerelle : pics en haut ET en bas, il faut s'accrocher au milieu
+        o.B(xc - 3, 3, 4, 1); o.S(xc, 1); o.SC(xc, 1);
+        for (let c = -2; c <= 0; c++) o.CO(xc + c, side ? 71 : 41);
+        slab = true;
+      } else {
+        const block = R() < 0.3, w = block ? 2 : k;
+        if (block) o.B(xc, side ? 7 - k : 0, 2, k); else if (side) o.SC(xc, k); else o.S(xc, k);
+        for (let c = 0; c <= w; c++) o.CO(xc + c, safe);
+        slab = false;
+      }
+      side = 1 - side;
     }
-    const xe = x + IN + n * sp + OUT; o.MO(x, xe, 4); return xe;
+    const xe = x + IN + n * sp + OUT;
+    if (side) for (let c = 0; c < 3; c++) o.CO(xe - OUT + c, 8); // les pièces au sol invitent à redescendre avant la sortie
+    o.MO(x, xe, 4); return xe;
   };
   o.CP = (x, extra = 0) => { o.checkpoints.push((x + o.off) * T); o.off += RUNWAY + extra; };
   o.end = (t) => { o.endX = (t + o.off) * T; };
@@ -418,7 +448,7 @@ function levelBuilder() {
       }
       else if (k === 'MS' || k === 'MW') { const [, n, gap, step, seed, d] = p; x = o.phaseFly(x, k === 'MS' ? 1 : 2, n, gap, step, seed) + d; }
       else if (k === 'MB') { const [, n, sp, seed, d] = p; x = o.phaseBall(x, n, sp, seed) + d; }
-      else if (k === 'MD') { const [, n, sp, bird, seed, d] = p; x = o.phaseDino(x, n, sp, bird, seed) + d; }
+      else if (k === 'MD') { const [, n, sp, bird, seed, d] = p; x = o.phaseSpider(x, n, sp, bird, seed) + d; }
       else if (k === 'Z') { o.zopen = { x, m: p[1] }; }
       else if (k === 'ZE') { o.ZN(o.zopen.x, x, o.zopen.m); }
       else if (k === 'CP') { o.CP(x); x += p[1]; }
@@ -513,7 +543,7 @@ function circHit(cx, cy, r, rx, ry, rw, rh) {
   return (cx - nx) * (cx - nx) + (cy - ny) * (cy - ny) < r * r;
 }
 function hurt(w, cause) {
-  if (w.inv > 0 || ADMIN.god) return false;
+  if (w.inv > 0) return false;
   if (w.perks.shield && !w.shieldUsed) { w.shieldUsed = true; w.inv = 0.9; w.events.push('shield'); return false; }
   w.dead = true; w.cause = cause; return true;
 }
@@ -525,7 +555,7 @@ function stepWorld(w, held, pressed, duck) {
   const rideWas = w.ride; w.ride = null;
   if (rideWas != null && p.grounded) { const m = (L.movers || EMPTY)[rideWas]; if (m && p.x + PS > m.x && p.x < m.x + m.w) p.y = GY - moverTop(m, p.x / SPEED) - PS; }
   const prevBottom = p.y + PS;
-  if (!w.arena) p.x += (L.speed || SPEED) * zoneMult(L, p.x) * ADMIN.mult * dt;
+  if (!w.arena) p.x += (L.speed || SPEED) * zoneMult(L, p.x) * dt;
   if (L.modes && L.modes.length && !w.arena) {
     const nm = modeAt(L, p.x);
     if (nm !== (w.mode | 0)) enterMode(w, nm);
@@ -597,7 +627,7 @@ function stepWorld(w, held, pressed, duck) {
     const q = birdPos(bd, tt);
     if (circHit(q.x, q.y, 6, p.x + s, p.y + s, PS - 2 * s, PS - 2 * s)) { if (hurt(w, 'oiseau')) return; }
   }
-  if (p.y + PS > GY + 4) { if (ADMIN.god) { p.y = GY - PS; p.vy = 0; p.grounded = true; } else { w.dead = true; w.cause = 'fosse'; return; } }
+  if (p.y + PS > GY + 4) { w.dead = true; w.cause = 'fosse'; return; }
   if (p.grounded) { w.coyote = pk.paws ? COYOTE_P : COYOTE; p.air = (L.dbl ? 1 : 0) + (pk.dbl ? 1 : 0); p.chute = false; p.gliding = false; }
   else w.coyote = Math.max(0, w.coyote - dt);
   stepTail(w, prevBottom);
@@ -686,22 +716,32 @@ function stepPhase(w, held, pressed, duck, prevBottom) {
       else if (hurt(w, 'bloc')) return;
     }
     bx = p.x + s; by = p.y + s; bw = bh = PS - 2 * s;
-  } else { // DINO : saut sec (gravité renforcée), se baisser au sol = gabarit plat, en l'air = plongeon
+  } else { // ARAIGNÉE : un appui sur une surface = saut instantané sur la surface d'en face (sol, plafond ou bloc entre les deux)
     if (pressed) w.buf = pk.paws ? BUFFER_P : BUFFER;
-    if ((held || w.buf > 0) && (p.grounded || w.coyote > 0)) { p.vy = -JUMP * (pk.spring ? 1.14 : 1); p.grounded = false; w.coyote = 0; w.buf = 0; w.events.push('jump'); }
+    let gd = p.gd || 1, y0 = p.y;
+    if (w.buf > 0 && (p.grounded || w.coyote > 0)) {
+      gd = p.gd = -gd; w.buf = 0; w.coyote = 0;
+      let y = gd > 0 ? GY - PS : CEIL;
+      for (const b of L.blocks) if (p.x + PS > b.x && p.x < b.x + b.w) {
+        if (gd > 0) { if (b.y >= p.y + PS - 1) y = Math.min(y, b.y - PS); }
+        else if (b.y + b.h <= p.y + 1) y = Math.max(y, b.y + b.h);
+      }
+      w.zap = { x: p.x, a: p.y, b: y }; p.y = y0 = y; p.vy = 0; w.events.push('flip'); // zap : trace du saut, pour le dessin
+    }
     if (w.buf > 0) w.buf -= dt;
-    p.vy += GRAV * (L.grav || 1) * DINO_G * (duck && !p.grounded ? DINO_DIVE : 1) * dt;
+    p.vy += SPIDER_G * gd * dt; p.vy = Math.max(-SPIDER_V, Math.min(SPIDER_V, p.vy));
     p.y += p.vy * dt; p.grounded = false;
     const cx = p.x + PS / 2; let overGap = false;
     for (const gp of L.gaps) { if (cx > gp.x && cx < gp.x + gp.w) { overGap = true; break; } }
-    if (!overGap && p.vy >= 0 && p.y + PS >= GY && prevBottom <= GY + 1) { p.y = GY - PS; p.vy = 0; p.grounded = true; }
+    if (gd > 0 && !overGap && p.vy >= 0 && p.y + PS >= GY && y0 + PS <= GY + 1) { p.y = GY - PS; p.vy = 0; p.grounded = true; }
+    else if (gd < 0 && p.vy <= 0 && p.y <= CEIL) { p.y = CEIL; p.vy = 0; p.grounded = true; }
     for (const b of L.blocks) if (hit(p.x, p.y, PS, PS, b.x, b.y, b.w, b.h)) {
-      if (p.vy >= 0 && prevBottom <= b.y + 4) { p.y = b.y - PS; p.vy = 0; p.grounded = true; }
+      if (gd > 0 && p.vy >= 0 && y0 + PS <= b.y + 4) { p.y = b.y - PS; p.vy = 0; p.grounded = true; }
+      else if (gd < 0 && p.vy <= 0 && y0 >= b.y + b.h - 4) { p.y = b.y + b.h; p.vy = 0; p.grounded = true; }
       else if (hurt(w, 'bloc')) return;
     }
-    if (p.y + PS > GY + 4) { if (ADMIN.god) { p.y = GY - PS; p.vy = 0; p.grounded = true; } else { w.dead = true; w.cause = 'fosse'; return; } }
-    s = pk.diet ? 3 : 1; bx = p.x + s; bw = PS - 2 * s;
-    if (duck && p.grounded) { by = p.y + PS - DUCK_H; bh = DUCK_H; } else { by = p.y + s; bh = PS - 2 * s; }
+    if (p.y + PS > GY + 4) { w.dead = true; w.cause = 'fosse'; return; }
+    bx = p.x + s; by = p.y + s; bw = bh = PS - 2 * s;
     w.coyote = p.grounded ? (pk.paws ? COYOTE_P : COYOTE) : Math.max(0, w.coyote - dt);
   }
   const hz = phaseHazard(w, bx, by, bw, bh); if (hz && hurt(w, hz)) return;
@@ -852,7 +892,7 @@ function buildLevel5() {
   const o = levelBuilder();
   o.theme = 'west5'; o.title = 'LA POURSUITE'; o.music = { roots: [57, 52, 57, 55], ch: [[0, 4, 7], [0, 3, 7], [0, 4, 7], [0, 4, 7]], arp: [0, 2, 1, 2, 0, 2, 1, 2], step: 0.12 };
   o.speed = 124;
-  o.news = ['NOUVEAU : TONNEAUX, BOMBES, VAUTOURS', '+ PHASE DINO (BAISSE-TOI)', 'APPUIE ET BAISSE-TOI SOUS LES OISEAUX'];
+  o.news = ['NOUVEAU : TONNEAUX, BOMBES, VAUTOURS', '+ PHASE ARAIGNEE', 'UN APPUI : PLAFOND OU SOL'];
   const x = o.seq(14, [
     ['BM', 10], ['R', 72, 9], ['F', 60, 68, 10], ['R', 76, 8], ['B', 2, 1, 6], ['R', 49, 7], ['G', 2, 6], ['F', 26, 59, 7], ['G', 3, 7],
     ['CP', 8],
@@ -933,7 +973,7 @@ function buildLevel9() {
   o.theme = 'candy'; o.title = 'LE PAYS DES BONBONS'; o.music = { roots: [60, 67, 65, 62], ch: [[0, 4, 7], [0, 4, 7], [0, 4, 7], [0, 3, 7]], arp: [0, 1, 2, 1, 0, 2, 1, 2], step: 0.1 };
   o.dbl = 1;
   o.speed = 134;
-  o.news = ['NOUVEAU : ZONES COLLANTES', '+ PHASES VAISSEAU ET DINO', 'ET TAPIS ROULANTS'];
+  o.news = ['NOUVEAU : ZONES COLLANTES', '+ VAISSEAU ET ARAIGNEE', 'ET TAPIS ROULANTS'];
   const x = o.seq(14, [
     ['Z', 1.4], ['PI', 2, 1.66, 0.87, 6], ['PI', 1, 1.33, 0.39, 9], ['ZE'], ['Z', 1.4], ['S', 1, 7], ['PI', 1, 2.09, 0.48, 9], ['ZE'], ['MV', 8, 24, 28, 2.04, 4.15, 3],
     ['PI', 1, 1.31, 0.59, 5], ['PG', 4, 1, 4], ['F', 40, 85, 5], ['W', 40, 2.25, 3.24, 6], ['PG', 5, 1, 5], ['G', 4, 8], ['CP', 8],
@@ -981,7 +1021,7 @@ function buildLevel11() {
   o.theme = 'volcano'; o.title = 'LE VOLCAN'; o.music = { roots: [52, 49, 47, 50], ch: [[0, 3, 7], [0, 3, 7], [0, 3, 7], [0, 4, 7]], arp: [0, 1, 2, 1, 0, 2, 1, 2], step: 0.1 };
   o.dbl = 1;
   o.speed = 152;
-  o.news = ['NOUVEAU : COURSE ACCELEREE', '+ LES 4 PHASES : VAISSEAU, WAVE,', 'BOULE ET DINO. TOUT EST PERMIS'];
+  o.news = ['NOUVEAU : COURSE ACCELEREE', '+ LES 4 PHASES : VAISSEAU, WAVE,', 'BOULE, ARAIGNEE. TOUT EST PERMIS'];
   const x = o.seq(14, [
     ['PI', 1, 1.74, 0.79, 6], ['F', 30, 32, 3], ['G', 7, 3], ['W', 40, 2.81, 5.27, 3], ['Z', 1.25], ['F', 60, 90, 7], ['B', 3, 1, 5], ['ZE'], ['S', 3, 5],
     ['Z', 1.25], ['S', 2, 8], ['BM', 8], ['ZE'], ['W', 24, 3.01, 3.3, 3], ['B', 3, 1, 5], ['R', 66, 7], ['CP', 8],
@@ -1003,7 +1043,7 @@ function buildLevel12() {
   o.theme = 'mine'; o.title = 'LA MINE'; o.music = { roots: [50, 47, 45, 48], ch: [[0, 3, 7], [0, 3, 7], [0, 4, 7], [0, 3, 7]], arp: [0, 2, 1, 2, 0, 2, 1, 0], step: 0.11 };
   o.dbl = 1;
   o.speed = 156;
-  o.news = ['NOUVEAU : PLUS VITE, PLUS DENSE', 'VAISSEAU ET DINO SOUS TERRE'];
+  o.news = ['NOUVEAU : PLUS VITE, PLUS DENSE', 'VAISSEAU, ARAIGNEE SOUS TERRE'];
   const x = o.seq(14, [
     ['PI', 3, 1.46, 0.51, 5], ['MV', 6, 6, 40, 3.16, 0.58, 7], ['B', 4, 2, 5], ['MS', 7, 4, 1, 80, 4], ['MV', 7, 24, 40, 2.44, 3.63, 3], ['PI', 1, 2.14, 0.75, 4], ['PH', 9, 0, 4], ['PG', 5, 3, 4], ['R', 71, 7],
     ['CP', 8],
@@ -1052,7 +1092,7 @@ function buildLevel14() {
   o.theme = 'neon'; o.title = 'LA CITE NEON'; o.music = { roots: [57, 53, 55, 52], ch: [[0, 3, 7], [0, 4, 7], [0, 3, 7], [0, 4, 7]], arp: [0, 2, 1, 2, 0, 1, 2, 1], step: 0.09 };
   o.dbl = 1;
   o.speed = 162;
-  o.news = ['NOUVEAU : VAISSEAU, WAVE ET DINO', 'LE RYTHME S ACCELERE'];
+  o.news = ['NOUVEAU : VAISSEAU, WAVE ET ARAIGNEE', 'LE RYTHME S ACCELERE'];
   const x = o.seq(14, [
     ['W', 24, 2.69, 4.12, 8], ['PG', 4, 1, 6], ['BM', 5], ['MS', 6, 4, 2, 82, 4], ['R', 80, 4], ['MD', 5, 9, 30, 87, 4], ['MD', 6, 10, 30, 27, 5], ['PG', 4, 1, 5], ['PH', 8, 2, 6],
     ['CP', 8],
@@ -1075,7 +1115,7 @@ function buildLevel15() {
   o.theme = 'temple'; o.title = 'LE TEMPLE'; o.music = { roots: [55, 58, 53, 50], ch: [[0, 3, 7], [0, 4, 7], [0, 3, 7], [0, 3, 7]], arp: [0, 1, 2, 0, 2, 1, 2, 1], step: 0.1 };
   o.dbl = 1;
   o.speed = 164;
-  o.news = ['NOUVEAU : DINO ET BOULE ENCHAINES', 'DES PIEGES DE TOUS COTES'];
+  o.news = ['NOUVEAU : ARAIGNEE ET BOULE ENCHAINEES', 'DES PIEGES DE TOUS COTES'];
   const x = o.seq(14, [
     ['R', 42, 7], ['BM', 4], ['MD', 8, 9, 30, 11, 4], ['MD', 6, 9, 40, 14, 4], ['B', 1, 1, 5], ['G', 8, 3], ['MV', 8, 18, 12, 2.31, 2.18, 6], ['CP', 8],
     ['B', 4, 2, 4], ['MV', 6, 24, 28, 3.46, 4.19, 4], ['MB', 8, 8, 44, 4], ['H', 3], ['PI', 1, 1.53, 0.95, 2], ['BM', 2], ['PG', 6, 1, 7], ['CP', 8],
@@ -1115,7 +1155,7 @@ function buildLevel17() {
   o.theme = 'grave'; o.title = 'LE CIMETIERE'; o.music = { roots: [53, 50, 48, 46], ch: [[0, 3, 7], [0, 3, 7], [0, 3, 7], [0, 4, 7]], arp: [0, 1, 2, 1, 0, 2, 1, 0], step: 0.12 };
   o.dbl = 1;
   o.speed = 170;
-  o.news = ['NOUVEAU : PHASES DURES', 'BOULE ET DINO ENCHAINES'];
+  o.news = ['NOUVEAU : PHASES DURES', 'BOULE ET ARAIGNEE ENCHAINEES'];
   const x = o.seq(14, [
     ['PG', 5, 2, 6], ['PH', 7, 1, 5], ['R', 50, 4], ['PG', 7, 1, 4], ['MB', 5, 8, 6, 4], ['BM', 4], ['MV', 5, 6, 28, 2.88, 4.45, 4], ['PH', 9, 1, 6], ['CP', 8],
     ['MB', 6, 8, 60, 4], ['B', 2, 1, 3], ['MV', 8, 6, 20, 2.91, 1.28, 2], ['H', 3], ['MD', 6, 8, 40, 48, 4], ['G', 4, 3], ['BM', 3], ['MD', 5, 7, 40, 50, 6], ['CP', 8],
@@ -1253,7 +1293,7 @@ function buildLevel24() {
   o.theme = 'sakura'; o.title = 'LES CERISIERS'; o.music = { roots: [57, 60, 55, 52], ch: [[0, 5, 7], [0, 4, 7], [0, 5, 7], [0, 3, 7]], arp: [0, 1, 2, 1, 0, 2, 1, 2], step: 0.088 };
   o.dbl = 1;
   o.speed = 193;
-  o.news = ['BEAU MAIS SANS PITIE', 'DINO ET WAVE A TOUTE ALLURE'];
+  o.news = ['BEAU MAIS SANS PITIE', 'ARAIGNEE ET WAVE A FOND'];
   const x = o.seq(14, [
     ['F', 40, 90, 1], ['MV', 8, 6, 28, 2.54, 5.02, 2], ['MW', 8, 3, 3, 85, 4], ['G', 4, 2], ['R', 67, 1], ['PI', 3, 2.09, 0.08, 1], ['F', 60, 65, 1], ['W', 32, 3.05, 4.83, 6], ['CP', 8],
     ['F', 30, 33, 1], ['PI', 3, 1.63, 0.55, 3], ['G', 6, 1], ['H', 3], ['PI', 3, 1.58, 0.45, 1], ['MW', 8, 3, 3, 59, 4], ['R', 97, 1], ['F', 30, 56, 6], ['CP', 8],
@@ -1320,7 +1360,7 @@ function svKey(w) {
   if (m === 1) return 1e9 + ((Math.round(p.y / 3) * 64 + Math.round(p.vy / 16) + 20) * 2 + (w.sh | 0)) * 2 + (p.grounded ? 1 : 0);  // clés numériques : plus rapides, regroupent les états voisins
   if (m === 2) return 2e9 + Math.round(p.y * 2) * 2 + (w.sh | 0);
   if (m === 3) return 'B|' + (p.gd | 0) + '|' + (p.grounded ? 1 : 0) + '|' + Math.round(p.y) + '|' + Math.round(p.vy / 8);
-  if (m === 4) return 'D|' + (p.grounded ? 1 : 0) + '|' + Math.round(p.y * 2) + '|' + Math.round(p.vy / 2) + '|' + (w.sd | 0) + '|' + (w.coyote > 0 ? 1 : 0) + '|' + (w.buf > 0 ? 1 : 0);
+  if (m === 4) return 'S|' + (p.gd | 0) + '|' + (p.grounded ? 1 : 0) + '|' + Math.round(p.y) + '|' + Math.round(p.vy / 8) + '|' + (w.coyote > 0 ? 1 : 0) + '|' + (w.buf > 0 ? 1 : 0);
   return (p.grounded ? 1 : 0) + '|' + Math.round(p.y * 2) + '|' + Math.round(p.vy / 2) + '|' + p.air + '|' + (w.ride == null ? -1 : w.ride) + '|' + (w.coyote > 0 ? 1 : 0) + '|' + (w.buf > 0 ? 1 : 0);
 }
 function svStart(L, x, off, perks) { const Lw = svWin(L, x, x + 10); const w = createWorld(Lw, perks || {}, -1, null); w.p.x = x; return { f: 0, x, off: off || 0, st: [{ w, path: null }] }; }
@@ -1331,12 +1371,10 @@ function svAdvance(L, lin, toX, G) {
     for (const s of cur) {
       const w = s.w, m = w.mode | 0, grid = (f + lin.off) % G === 0, can = w.p.grounded || w.coyote > 0 || w.p.air > 0, opts = [];
       if (m === 1 || m === 2) { if (grid) opts.push([0, 0, 0], [1, 0, 0]); else opts.push([w.sh | 0, 0, 0]); } // [maintenu, appui, baisser]
-      else if (m === 4) { for (const d of grid ? [0, 1] : [w.sd | 0]) for (let pr = 0; pr < 2; pr++) { if (pr && !(grid && can)) continue; opts.push([pr, pr, d]); } }
       else { opts.push([0, 0, 0]); if (grid && can) opts.push([1, 1, 0]); }
       for (const [h, pr, d] of opts) {
         const n = svCl(w); let path = s.path;
         if (m === 1 || m === 2) { if (h !== (w.sh | 0)) path = { f, t: 'h', v: h, prev: path }; n.sh = h; stepWorld(n, !!h, !!h && !w.sh, false); }
-        else if (m === 4) { if (d !== (w.sd | 0)) path = { f, t: 'd', v: d, prev: path }; if (pr) path = { f, t: 'p', prev: path }; n.sd = d; stepWorld(n, !!pr, !!pr, !!d); }
         else { if (pr) path = { f, t: 'p', prev: path }; stepWorld(n, !!h, !!pr, false); }
         if (n.dead) continue;
         const k = svKey(n); if (!nx.has(k)) nx.set(k, { w: n, path });
@@ -1514,7 +1552,6 @@ function westSpawn(S, type, ttl, forceSlot) {
   return true;
 }
 function westHurt(S, why, x, y) {
-  if (ADMIN.god) { S.ev.push({ t: 'dodge', why, x, y }); return false; }
   if (S.perks.shield && !S.shieldUsed) { S.shieldUsed = true; S.ev.push({ t: 'shield', why, x, y }); return false; }
   S.lives--; S.waveClean = false; S.lostHearts++; S.streak = 0;
   S.ev.push({ t: 'hurt', why, x, y, lives: S.lives });
@@ -1799,29 +1836,35 @@ const RC = (x0, y0, x1, y1, col) => (x, y) => (x >= x0 && x < x1 && y >= y0 && y
 // ----- Groink, le héros (32x32 écran, 16x16 logique) -----
 const HERO_G = SH(['#b9f57f', '#8be05a', '#5dbb3f']), HERO_GD = SH(['#6fcb4a', '#4aa83a', '#37862f']);
 const HERO_PK = SH(['#ffd6e8', '#ff9ec7', '#e26ba0']), HERO_EYE = SH(['#ffffff', '#ffffff', '#d6d0ee']);
-function mkHero(blink) {
+function mkHero(blink, sk) {
+  const own = sk && sk.id !== 'base', G1 = own ? SH(sk.col) : HERO_G, G2 = own ? SH([sk.col[1], mix(sk.col[2], INK, 0.12), mix(sk.col[2], INK, 0.3)]) : HERO_GD, brow = own ? mix(sk.col[2], INK, 0.45) : '#2f7a2f';
   const L = [
-    E(5.6, 9, 4.2, 6, HERO_GD, -0.35), E(5.6, 9.6, 2.2, 3.8, HERO_PK, -0.35),
-    E(26.4, 9, 4.2, 6, HERO_GD, 0.35), E(26.4, 9.6, 2.2, 3.8, HERO_PK, 0.35),
-    E(10.5, 28.2, 5, 2.6, HERO_GD), E(21.5, 28.2, 5, 2.6, HERO_GD),
+    E(5.6, 9, 4.2, 6, G2, -0.35), E(5.6, 9.6, 2.2, 3.8, HERO_PK, -0.35),
+    E(26.4, 9, 4.2, 6, G2, 0.35), E(26.4, 9.6, 2.2, 3.8, HERO_PK, 0.35),
+    E(10.5, 28.2, 5, 2.6, G2), E(21.5, 28.2, 5, 2.6, G2),
     E(16, 16.6, 12.3, 11.8, HERO_G),
     E(6.6, 20.8, 2.3, 1.5, '#ff8fb5'), E(25.4, 20.8, 2.3, 1.5, '#ff8fb5')
   ];
   if (blink) L.push(E(11, 13.6, 3.2, 0.75, INK), E(21, 13.6, 3.2, 0.75, INK));
   else L.push(E(11, 13, 3.4, 3.9, HERO_EYE), E(21, 13, 3.4, 3.9, HERO_EYE), E(12, 14, 1.9, 2.5, INK), E(22, 14, 1.9, 2.5, INK), E(11.4, 13, 0.8, 0.8, '#ffffff'), E(21.4, 13, 0.8, 0.8, '#ffffff'));
-  L.push(LN(7.8, 8.2, 13.8, 7.4, 1.3, '#2f7a2f'), LN(18.2, 7.4, 24.2, 8.2, 1.3, '#2f7a2f'));
+  L.push(LN(7.8, 8.2, 13.8, 7.4, 1.3, brow), LN(18.2, 7.4, 24.2, 8.2, 1.3, brow));
   L.push(E(16, 20.6, 6.8, 4.4, HERO_PK), E(13.4, 20.8, 1.1, 1.6, '#9c2f60'), E(18.6, 20.8, 1.1, 1.6, '#9c2f60'), E(14.6, 18.8, 2.2, 0.7, '#ffe6f0'));
   L.push((x, y) => (Math.abs(x - 16) < 5.4 && Math.abs(y - (26.6 - Math.pow((x - 16) / 5.4, 2) * 1.5)) < 0.6) ? INK : null);
+  if (sk && sk.hat) L.push(...skinExtras(sk.hat, blink));
   return paint(32, 32, L);
 }
-const HEROF = [mkHero(false), mkHero(true)], HERO = HEROF[0];
+const HEROF = [mkHero(false), mkHero(true)];
 const CHUNKS = [];
-for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 4; gx++) {
-  const c = mkh(8, 8), cx = c.getContext('2d'); cx.drawImage(HERO, gx * 8, gy * 8, 8, 8, 0, 0, 8, 8);
+function buildChunks() {
+  CHUNKS.length = 0;
+  for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 4; gx++) {
+  const c = mkh(8, 8), cx = c.getContext('2d'); cx.drawImage(HEROF[0], gx * 8, gy * 8, 8, 8, 0, 0, 8, 8);
   const a = cx.getImageData(0, 0, 8, 8).data; let any = 0; for (let i = 3; i < a.length; i += 4) if (a[i]) any++;
   if (any < 6) continue;
   CHUNKS.push({ c, cx: gx * 4 + 2, cy: gy * 4 + 2 });
 }
+}
+buildChunks();
 
 // ----- Atouts : médaillons colorés + pictogramme ombré -----
 const PERKS = [
@@ -2668,7 +2711,7 @@ const saveBests = () => { try { localStorage.setItem('groink-bests', JSON.string
 setLevel(LEVELS[G.level].shooter ? 0 : G.level);
 let state = 'title', world = createWorld(LEVEL, perksNow(), -1, null);
 let TEST = null; // test d'un niveau créé dans l'atelier (aucune progression modifiée)
-let duckHeld = false, duckPtr = -1, waveTrail = []; // commande « se baisser » (phase dino) et traînée de la wave
+let waveTrail = []; // traînée de la wave
 let holding = false, pressQ = false, acc = 0, last = 0, attempts = 1;
 let deadT = 0, winT = 0, overT = 0, idle = 0, time = 0, flash = 0, shake = 0, dustT = 0, deathMsg = '', lostCoins = 0, earned = 0;
 let particles = [], chunks = [], toasts = [];
@@ -2937,7 +2980,7 @@ function refreshMapBar() {
   mapSave.textContent = G.wallet <= 0 ? 'Rien à épargner' : saveTimer ? 'Confirmer : +' + (G.wallet - saveFee()) + ' (frais ' + saveFee() + ')' : 'Épargner ' + G.wallet + ' pièces (frais 10 %)';
 }
 function goMap() {
-  perksEl.hidden = true; contEl.hidden = true; shopEl.hidden = true;
+  perksEl.hidden = true; contEl.hidden = true; shopEl.hidden = true; skEl.hidden = true;
   state = 'map'; mapSel = Math.min(G.unlocked, LEVELS.length - 1); mapCam = mapCamT(); idle = 0; toasts = []; particles = []; chunks = [];
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
   mapbar.hidden = false; refreshMapBar();
@@ -2998,7 +3041,8 @@ function startNewRun() {
   if (runEmpty()) { resetRun(); goMap(); } else endRun(false, true); // repartir de zéro rend les atouts, mais la cagnotte reste
 }
 function wipeAll() {
-  try { ['groink-save', 'groink-worlds', 'groink-bests', 'groink-bank', 'groink-tokens', 'groink-runs'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { ['groink-save', 'groink-worlds', 'groink-bests', 'groink-bank', 'groink-tokens', 'groink-runs', 'groink-skins'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  SK.own = ['base']; SK.cur = 'base'; applySkin();
   G.level = 0; G.unlocked = 0; G.cleared = LEVELS.map(() => false); G.stars = []; G.perks = {}; G.wallet = 0; G.bonus = 0; G.run = { done: [], depth: 0 };
   RS.runs = 0; RS.wins = 0; RS.best = 0; bank = 0; tokens = 0; G.boost = {}; bests = LEVELS.map(() => 0); hasSave = false;
 }
@@ -3175,7 +3219,7 @@ function handleEvents() {
       for (let i = 0; i < 70; i++) addP(p.x + 64 + world.boss.dx * 0 + rnd(-10, 80), GY - 20, rnd(-110, 110), rnd(-200, -40), 1.8, cols[i % 5], 3, 260);
     }
     else if (e === 'portal') {
-      const m = world.mode | 0, T = ['A PIED', 'MAINTIENS POUR MONTER', 'MAINTIENS POUR MONTER', 'APPUIE POUR INVERSER', wTouch ? 'GAUCHE : BAISSE - DROITE : SAUTE' : 'BAS : BAISSE - ESPACE : SAUTE'], C = ['#ffffff', '#ff4f9a', '#3ad0ff', '#ffa63a', '#6fe06a'];
+      const m = world.mode | 0, T = ['A PIED', 'MAINTIENS POUR MONTER', 'MAINTIENS POUR MONTER', 'APPUIE POUR INVERSER', 'APPUIE : PLAFOND OU SOL'], C = ['#ffffff', '#ff4f9a', '#3ad0ff', '#ffa63a', '#6fe06a'];
       toast(T[m], C[m]); [440, 660, 880].forEach((f, i) => tone(m ? f : 880 - i * 220, 0.09, 'square', 0.04, 0, (ac ? ac.currentTime : 0) + i * 0.05));
     }
     else if (e === 'flip') { tone(520, 0.06, 'square', 0.04, 260); }
@@ -3194,7 +3238,7 @@ function update(dt) {
     else acc += dt * (G.perks.snail ? 0.88 : 1);
     let pr = pressQ;
     while (acc >= DT && !world.dead && !world.win) {
-      stepWorld(world, holding, pr, duckHeld); acc -= DT;
+      stepWorld(world, holding, pr, false); acc -= DT;
       if (pr) { pr = false; pressQ = false; }
     }
     handleEvents();
@@ -3722,7 +3766,9 @@ const HAT_F = vmk(44, 24, (x, p) => {
   p.poly([[11, 14], [12, 5], [16, 2], [22, 4.6], [28, 2], [32, 5], [33, 14]], '#c98a4a'); p.rect(11.4, 9.4, 21.2, 3.4, '#5a3418', INK, 0.7);
   p.star(22, 11.1, 2.6, '#ffd23f');
 });
-const GR_BODY = vmk(44, 56, (x, p) => {
+function mkGrBody(sk) {
+  const own = sk && sk.id !== 'base', c1 = own ? sk.col[1] : '#7ed957', c2 = own ? mix(sk.col[1], sk.col[2], 0.5) : '#6dc84a';
+  return vmk(44, 56, (x, p) => {
   x.strokeStyle = INK; x.lineWidth = 3.4; x.beginPath(); x.moveTo(15, 44); x.bezierCurveTo(6, 46, 4, 36, 10, 36); x.bezierCurveTo(15, 36, 14, 41, 10, 41); x.stroke();
   x.strokeStyle = '#ff8fb5'; x.lineWidth = 2; x.stroke();
   p.rect(12, 48, 8, 8, '#6a3f22'); p.rect(24, 48, 8, 8, '#6a3f22'); p.rect(11, 53, 10, 3, '#4a2a14'); p.rect(23, 53, 10, 3, '#4a2a14');
@@ -3730,12 +3776,14 @@ const GR_BODY = vmk(44, 56, (x, p) => {
   for (let i = 0; i < 7; i++) { x.fillStyle = i % 2 ? '#f2e2b0' : '#c93a3a'; x.fillRect(7 + i * 4.2, 38, 2.1, 12); }
   x.fillStyle = INK; for (let i = 0; i < 9; i++) x.fillRect(7 + i * 3.6, 49.6, 0.9, 2.6);
   p.rect(10, 35, 24, 3, '#5a3418', INK, 0.7); p.rect(20, 34.6, 4, 3.8, '#ffd23f', INK, 0.5);
-  p.ell(9, 13, 4.6, 6.6, '#7ed957', -0.4); p.ell(9.4, 13.6, 2.4, 3.8, '#ff9ec7', -0.4, null);
-  p.ell(35, 13, 4.6, 6.6, '#7ed957', 0.4); p.ell(34.6, 13.6, 2.4, 3.8, '#ff9ec7', 0.4, null);
-  p.ell(22, 21, 13.4, 12.2, '#7ed957'); p.ell(22, 24, 11.6, 9, '#6dc84a', 0, null);
+  p.ell(9, 13, 4.6, 6.6, c1, -0.4); p.ell(9.4, 13.6, 2.4, 3.8, '#ff9ec7', -0.4, null);
+  p.ell(35, 13, 4.6, 6.6, c1, 0.4); p.ell(34.6, 13.6, 2.4, 3.8, '#ff9ec7', 0.4, null);
+  p.ell(22, 21, 13.4, 12.2, c1); p.ell(22, 24, 11.6, 9, c2, 0, null);
   x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(16, 15, 4, 2.4, -0.5, 0, 6.2832); x.fill();
   p.ell(11, 26, 2.2, 1.4, '#ff8fb5', 0, null); p.ell(33, 26, 2.2, 1.4, '#ff8fb5', 0, null);
 });
+}
+let GR_BODY = mkGrBody();
 const RIFLE = vmk(40, 14, (x, p) => {
   p.poly([[1, 6], [9, 4.6], [14, 5.6], [14, 9.4], [8, 10.4], [2, 11]], '#7a4a24'); p.rect(13, 5.2, 22, 2.8, '#4a4e5e'); p.rect(13, 5.2, 22, 0.9, '#9aa0b8', null);
   p.rect(33.4, 4.2, 2.4, 1.8, '#2a2e3a'); p.rect(15, 8, 7, 1.6, '#3a3e4e', INK, 0.6);
@@ -3939,7 +3987,7 @@ function westUpdate(dt) {
     cv.style.cursor = 'none';
     if (wHitstop > 0) wHitstop -= dt;
     else {
-      const sdt = dt * ADMIN.mult;
+      const sdt = dt;
       westStep(SG, sdt);
       G.lives = SG.lives;
     }
@@ -4645,6 +4693,7 @@ function drawGroink() {
   ctx.save(); ctx.translate(0, 0); ctx.rotate(-lever * 0.12);
   if (mg) { _drawImage(MG_BODY, -5, -9, 44 * sq, 14); _drawImage(MG_BAR[(wRec > 0.05 || SG.cock > 0) ? Math.floor(time * 45) % 3 : Math.floor(time * 5) % 3], 27 * sq, -7, 26 * sq, 10); }
   else _drawImage(WMODE === 6 ? LASER : WMODE === 7 ? BLUNDER : RIFLE, -3, -6, 40 * sq, 14);
+  if (!mg && SK.cur !== 'base') { ctx.fillStyle = skinOf(SK.cur).col[1]; ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(-3 + 10 * sq, 1.6, 3.2 * sq, 2.6, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); }
   ctx.restore();
   ctx.restore();
   // petite main verte sur le pivot
@@ -5366,6 +5415,7 @@ function drawBlocks(cam) {
   const spr = BLOCKSK[LEVEL.theme] || (LEVEL.theme === 'castle' ? STONE : LEVEL.theme === 'fair' ? GIFT : BLOCK);
   for (const b of LEVEL.blocks) {
     if (b.x - cam > W || b.x + b.w - cam < 0) continue;
+    if (b.half) { for (let i = 0; i < b.w; i += TILE) { _drawImage(spr, 0, 0, spr.width, spr.height / 2, b.x + i - cam, b.y, TILE, b.h); } ctx.fillStyle = INK; ctx.fillRect(b.x - cam, b.y + b.h - 1, b.w, 1); continue; }
     for (let j = 0; j < b.h; j += TILE) for (let i = 0; i < b.w; i += TILE) ctx.drawImage(spr, b.x + i - cam, b.y + j);
   }
 }
@@ -5393,7 +5443,7 @@ function drawAxes(cam) {
   }
 }
 
-// ================= V21 : phases (vaisseau, wave, boule, dino) =================
+// ================= V21 : phases (vaisseau, wave, boule, araignée) =================
 const PCOL = ['#ffffff', '#ff4f9a', '#3ad0ff', '#ffa63a', '#6fe06a'], PTINT = ['', 'rgba(255,79,154,0.10)', 'rgba(58,208,255,0.10)', 'rgba(255,166,58,0.10)', 'rgba(111,224,106,0.08)'];
 function drawPortal(x, m, enter) {
   const top = CEIL - 6, bot = GY, cy = (top + bot) / 2, ry = (bot - top) / 2, col = enter ? PCOL[m] : '#ffffff';
@@ -5406,8 +5456,8 @@ function drawPhases(cam) {
   for (const z of (LEVEL.modes || [])) {
     const x0 = z.x0 - cam, x1 = z.x1 - cam; if (x1 < -8 || x0 > W + 8) continue;
     const a = Math.max(0, x0), b = Math.min(W, x1);
-    ctx.fillStyle = PTINT[z.m]; ctx.fillRect(a, z.m === 4 ? 0 : CEIL, b - a, z.m === 4 ? GY : GY - CEIL);
-    if (z.m !== 4) { // plafond du couloir
+    ctx.fillStyle = PTINT[z.m]; ctx.fillRect(a, CEIL, b - a, GY - CEIL);
+    { // plafond du couloir
       ctx.fillStyle = '#2b1d3a'; ctx.fillRect(a, 0, b - a, CEIL);
       ctx.fillStyle = '#43305f'; for (let r = 0; r < 4; r++) { ctx.fillRect(a, 8 + r * 9, b - a, 1); const off = (r % 2) * 8; for (let x = Math.floor((cam + a) / 16) * 16 + off; x < cam + b + 16; x += 16) { const sx = x - cam; if (sx >= a && sx < b) ctx.fillRect(sx, r * 9 + 8, 1, 9); } }
       ctx.fillStyle = PCOL[z.m]; ctx.fillRect(a, CEIL - 2, b - a, 2);
@@ -5415,11 +5465,6 @@ function drawPhases(cam) {
     if (x0 > -8 && x0 < W + 8) drawPortal(snap(x0), z.m, true);
     if (x1 > -8 && x1 < W + 8) drawPortal(snap(x1), z.m, false);
   }
-}
-function drawCactus(x, y) {
-  ctx.fillStyle = '#1f5a2a'; ctx.fillRect(x + 5, y + 4, 6, 12); ctx.fillRect(x + 2, y + 7, 4, 4); ctx.fillRect(x + 2, y + 5, 3, 4); ctx.fillRect(x + 10, y + 8, 4, 4); ctx.fillRect(x + 11, y + 6, 3, 4);
-  ctx.fillStyle = '#3fae55'; ctx.fillRect(x + 6, y + 5, 4, 11); ctx.fillRect(x + 3, y + 8, 3, 2); ctx.fillRect(x + 3, y + 6, 2, 3); ctx.fillRect(x + 10, y + 9, 3, 2); ctx.fillRect(x + 11, y + 7, 2, 3);
-  ctx.fillStyle = '#8de08a'; ctx.fillRect(x + 7, y + 6, 1, 9); ctx.fillStyle = '#ffd6e8'; ctx.fillRect(x + 7, y + 4, 2, 1);
 }
 function drawModeHero(sx, sy, m, cam) {
   const p = world.p, cx = sx + 7, cy = sy + 7, face = HEROF[time % 3.4 < 0.13 ? 1 : 0];
@@ -5443,25 +5488,24 @@ function drawModeHero(sx, sy, m, cam) {
   } else if (m === 3) { // boule : roule sur le sol ou le plafond
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(p.x / 7 * (p.gd || 1));
     ctx.fillStyle = '#2b1d3a'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = '#6ed36a'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = '#4aa84a'; ctx.beginPath(); ctx.arc(0, 0, 7, 0.3, 1.9); ctx.lineTo(0, 0); ctx.fill();
+    ctx.fillStyle = skinOf(SK.cur).col[1]; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = skinOf(SK.cur).col[2]; ctx.beginPath(); ctx.arc(0, 0, 7, 0.3, 1.9); ctx.lineTo(0, 0); ctx.fill();
     ctx.fillStyle = '#ffa6c9'; ctx.fillRect(2, -1, 4, 3); ctx.fillStyle = '#2b1d3a'; ctx.fillRect(3, 0, 1, 1); ctx.fillRect(5, 0, 1, 1);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -5, 3, 3); ctx.fillStyle = '#2b1d3a'; ctx.fillRect(0, -4, 1, 2);
     ctx.fillStyle = '#ff4f9a'; ctx.fillRect(-6, -2, 2, 2);
     ctx.restore();
-  } else { // dino : Groink en petit dinosaure ; accroupi, il est tout plat
-    const duck = duckHeld && p.grounded, run = p.grounded ? Math.floor(p.x / 7) % 2 : 0;
-    ctx.save(); ctx.translate(sx, sy + (duck ? 5 : 0));
-    ctx.fillStyle = '#2b1d3a';
-    if (!duck) { ctx.fillRect(-4, 5, 5, 5); ctx.fillRect(-1, 3, 13, 9); ctx.fillRect(7, -1, 9, 8); ctx.fillRect(1 + run * 4, 11, 4, 4); ctx.fillRect(7 - run * 4, 11, 4, 4); }
-    else { ctx.fillRect(-5, 4, 6, 4); ctx.fillRect(-1, 3, 14, 9); ctx.fillRect(10, 2, 8, 8); ctx.fillRect(1, 11, 4, 3); ctx.fillRect(8, 11, 4, 3); }
-    ctx.fillStyle = '#6ed36a';
-    if (!duck) { ctx.fillRect(-3, 6, 4, 3); ctx.fillRect(0, 4, 11, 7); ctx.fillRect(8, 0, 7, 6); ctx.fillRect(2 + run * 4, 11, 2, 3); ctx.fillRect(8 - run * 4, 11, 2, 3); }
-    else { ctx.fillRect(-4, 5, 5, 2); ctx.fillRect(0, 4, 12, 7); ctx.fillRect(11, 3, 6, 6); ctx.fillRect(2, 11, 2, 2); ctx.fillRect(9, 11, 2, 2); }
-    ctx.fillStyle = '#4aa84a'; ctx.fillRect(0, duck ? 9 : 9, duck ? 12 : 11, 2);
-    ctx.fillStyle = '#ff4f9a'; for (let k = 0; k < 3; k++) ctx.fillRect(1 + k * 3, duck ? 2 : 2, 2, 2);
-    ctx.fillStyle = '#ffa6c9'; ctx.fillRect(duck ? 15 : 13, duck ? 6 : 3, 3, 3); ctx.fillStyle = '#2b1d3a'; ctx.fillRect(duck ? 16 : 14, duck ? 7 : 4, 1, 1);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(duck ? 13 : 10, duck ? 4 : 1, 2, 2); ctx.fillStyle = '#2b1d3a'; ctx.fillRect(duck ? 14 : 11, duck ? 5 : 2, 1, 1);
+  } else { // araignée : Groink sur huit pattes, tête en bas quand il marche au plafond
+    const gd = p.gd || 1, step = p.grounded ? Math.floor(p.x / 6) % 2 : 0, col = skinOf(SK.cur).col;
+    const z = world.zap; if (z) { const age = (p.x - z.x) / 28; if (age >= 0 && age < 1) { ctx.globalAlpha = 0.7 * (1 - age); ctx.fillStyle = '#b8ffb0'; const zx = z.x - cam + 2, top = Math.min(z.a, z.b) + 7, h = Math.abs(z.b - z.a); for (let k = 0; k < 3; k++) ctx.fillRect(zx + k * 5 - Math.round(age * 6), top, k === 1 ? 3 : 1, h); ctx.globalAlpha = 1; } }
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, gd);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const d of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const up = (k + (d > 0 ? 1 : 0) + step) % 2;
+      for (const [lw, c] of [[3, '#2b1d3a'], [1.2, k ? col[2] : col[1]]]) {
+        ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(d * 4, 2); ctx.lineTo(d * (8 + k * 4), -2 - k * 2 - up); ctx.lineTo(d * (10 + k * 4), 7 - up * 2); ctx.stroke();
+      }
+    }
+    ctx.drawImage(face, -7, -9, 14, 14);
     ctx.restore();
   }
 }
@@ -5505,7 +5549,11 @@ function panel(x, y, w, h) {
   ctx.fillStyle = INK; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
   ctx.fillStyle = 'rgba(255,240,248,0.94)'; ctx.fillRect(x, y, w, h);
 }
-const HEAD = paint(14, 14, [E(7, 7.4, 5.6, 5.4, HERO_G), E(4.2, 3.4, 1.6, 2, HERO_GD, -0.3), E(9.8, 3.4, 1.6, 2, HERO_GD, 0.3), E(7, 9.2, 3, 2, HERO_PK), E(5, 5.8, 1, 1.2, INK), E(9, 5.8, 1, 1.2, INK), E(6.3, 9.2, 0.45, 0.6, '#9c2f60'), E(7.7, 9.2, 0.45, 0.6, '#9c2f60')]);
+function mkHead(sk) {
+  const own = sk && sk.id !== 'base', G1 = own ? SH(sk.col) : HERO_G, G2 = own ? SH([sk.col[1], mix(sk.col[2], INK, 0.12), mix(sk.col[2], INK, 0.3)]) : HERO_GD;
+  return paint(14, 14, [E(7, 7.4, 5.6, 5.4, G1), E(4.2, 3.4, 1.6, 2, G2, -0.3), E(9.8, 3.4, 1.6, 2, G2, 0.3), E(7, 9.2, 3, 2, HERO_PK), E(5, 5.8, 1, 1.2, INK), E(9, 5.8, 1, 1.2, INK), E(6.3, 9.2, 0.45, 0.6, '#9c2f60'), E(7.7, 9.2, 0.45, 0.6, '#9c2f60')]);
+}
+let HEAD = mkHead();
 function drawHUD() {
   const total = G.maxLives + G.bonus;
   for (let i = 0; i < total; i++) {
@@ -5534,18 +5582,12 @@ function drawHUD() {
   txt(String(world.coinCount), 314, 6, '#ffd23f', 'right');
   ctx.drawImage(COINF[0], 314 - 8 * String(world.coinCount).length - 13, 4);
 }
-// Aide tactile du dino : deux moitiés d'écran ; dans le premier niveau à dino, le bon côté s'allume à l'approche de l'obstacle
-function drawDinoPads() {
-  let next = 0, best = 78;
-  if (LEVEL === LEVELS[4]) {
-    for (const q of LEVEL.spikes) { const d = q.x - world.p.x; if (d > 8 && d < best) { best = d; next = 2; } }
-    for (const q of LEVEL.birds) { const d = q.xm - world.p.x; if (d > -10 && d < best) { best = d; next = 1; } }
-  }
-  for (const [k, x, l, c] of [[1, 0, 'BAISSE', '#6fe06a'], [2, W / 2, 'SAUTE', '#ffd23f']]) {
-    if (next === k || (k === 1 && duckHeld)) { ctx.globalAlpha = 0.3; ctx.fillStyle = c; ctx.fillRect(x, GY, W / 2, H - GY); }
-    ctx.globalAlpha = next === k ? 1 : 0.7; txt(l, x + (k === 1 ? 34 : W / 2 - 34), H - 13, c, 'center'); ctx.globalAlpha = 1;
-  }
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(W / 2 - 0.5, GY + 4, 1, H - GY - 8);
+// Coup de pouce du premier niveau à araignée : « APPUIE ! » quand un danger approche du côté occupé
+function drawSpiderHint() {
+  if (LEVEL !== LEVELS[4]) return;
+  const p = world.p, up = (p.gd || 1) < 0;
+  const near = (x, side) => side === up && x - p.x > 6 && x - p.x < 62;
+  if (LEVEL.spikes.some(q => near(q.x, !!q.f)) || LEVEL.blocks.some(b => near(b.x, b.y <= CEIL + 1) && (b.y <= CEIL + 1 || b.y + b.h >= GY - 1))) txt('APPUIE !', 160, 60, '#6fe06a', 'center');
 }
 function drawToasts() {
   const run = state === 'play' || state === 'dead'; const l = run ? toasts.slice(-2) : toasts;
@@ -5569,7 +5611,7 @@ function render() {
   ctx.restore();
   const running = state === 'play' || state === 'dead' || state === 'cont' || state === 'win' || state === 'perk';
   if (running) drawHUD();
-  if (state === 'play' && world.mode === 4 && wTouch) drawDinoPads();
+  if (state === 'play' && world.mode === 4) drawSpiderHint();
   drawToasts();
   if (state === 'title') {
     panel(36, 22, 248, 128);
@@ -5610,6 +5652,105 @@ function render() {
   if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(0, 0, W, H); }
 }
 
+// ================= V30 : vestiaire (skins) =================
+// Un skin s'obtient en deux temps : un palier à atteindre en jouant (étoiles ou exploit), puis un prix en pièces.
+const bossLevels = () => LEVELS.map((l, i) => l.boss ? i : -1).filter(i => i >= 0);
+const skStars = n => ({ need: () => [starTotal(), n], label: n + ' étoiles' });
+const SKINLIST = [
+  { id: 'base', name: 'Groink', price: 0, col: ['#b9f57f', '#8be05a', '#5dbb3f'] },
+  { id: 'berry', name: 'Framboise', price: 600, goal: skStars(6), col: ['#ffb3d1', '#f56aa5', '#c93f7c'] },
+  { id: 'ice', name: 'Glaçon', price: 1200, goal: skStars(12), col: ['#e2fbff', '#8fdcf5', '#4aa9d6'], hat: 'ice' },
+  { id: 'cowboy', name: 'Shérif', price: 2000, goal: skStars(18), col: ['#d9f58a', '#a6cf4e', '#7a9e32'], hat: 'cowboy' },
+  { id: 'pirate', name: 'Corsaire', price: 3000, goal: skStars(26), col: ['#a9e8b0', '#62c278', '#3b9255'], hat: 'pirate' },
+  { id: 'ninja', name: 'Ombre', price: 4000, goal: skStars(34), col: ['#8a86b8', '#57517f', '#38335a'], hat: 'ninja' },
+  { id: 'robot', name: 'Boulon', price: 5000, goal: skStars(42), col: ['#eef1f8', '#aeb6c9', '#6f7890'], hat: 'robot' },
+  { id: 'vampire', name: 'Comte Groink', price: 6500, goal: skStars(50), col: ['#e9def5', '#bfaadb', '#8b74ab'], hat: 'vampire' },
+  { id: 'astro', name: 'Cosmonaute', price: 8000, goal: skStars(58), col: ['#c6ffa0', '#8be05a', '#4fae52'], hat: 'astro' },
+  { id: 'knight', name: 'Dompteur', price: 6000, goal: { need: () => [bossLevels().filter(i => G.cleared[i]).length, bossLevels().length], label: 'vaincre tous les boss' }, col: ['#ffd9a0', '#f2a44a', '#c4702a'], hat: 'knight' },
+  { id: 'king', name: 'Roi Groink', price: 10000, goal: { need: () => [LEVELS.filter((l, i) => G.cleared[i]).length, LEVELS.length], label: 'finir tous les niveaux' }, col: ['#ff9a9a', '#e0525f', '#a82f45'], hat: 'crown' },
+  { id: 'gold', name: 'Groink d\'or', price: 12000, goal: { need: () => [starTotal(), LEVELS.length * 3], label: 'les ' + LEVELS.length * 3 + ' étoiles' }, col: ['#fff6b0', '#ffd23f', '#cc9412'], hat: 'shine' }
+];
+const SK_KEY = 'groink-skins';
+const SK = { own: ['base'], cur: 'base' };
+const skinOf = id => SKINLIST.find(s => s.id === id) || SKINLIST[0];
+const skUnlocked = s => { if (!s.goal) return true; const [a, b] = s.goal.need(); return a >= b; };
+function saveSkins() { try { localStorage.setItem(SK_KEY, JSON.stringify(SK)); } catch (e) {} }
+try { const v = JSON.parse(localStorage.getItem(SK_KEY) || 'null'); if (v && Array.isArray(v.own)) { SK.own = ['base', ...v.own.filter(id => id !== 'base' && SKINLIST.some(s => s.id === id))]; SK.cur = SK.own.includes(v.cur) ? v.cur : 'base'; } } catch (e) {}
+
+// Accessoires dessinés sur le sprite 32×32 (calques ajoutés par-dessus Groink)
+function skinExtras(hat, blink) {
+  const tri = (ax, ay, bx, by, cx, cy, col) => (x, y) => { const s = (px, py, qx, qy) => (x - qx) * (py - qy) - (px - qx) * (y - qy); const a = s(ax, ay, bx, by), b = s(bx, by, cx, cy), c = s(cx, cy, ax, ay); return ((a < 0 || b < 0 || c < 0) && (a > 0 || b > 0 || c > 0)) ? null : col; };
+  const cap = (col, ry) => (x, y) => { const u = (x - 16) / 11.5, v = (y - 10.5) / ry; return (u * u + v * v <= 1 && y < 9.5) ? col : null; };
+  if (hat === 'ice') return [tri(9, 8, 11.5, 0.5, 14, 7, '#ffffff'), tri(13, 7, 17, 0.2, 20, 7, '#d6f6ff'), tri(19, 7, 22.5, 2, 23.5, 8.5, '#ffffff')];
+  if (hat === 'cowboy') return [E(16, 4.6, 7.6, 4.4, SH(['#e8b46c', '#c98a4a', '#9c6530'])), RC(8.5, 5.4, 23.5, 7.2, '#5a3418'), E(16, 7.8, 14.5, 2.2, SH(['#e8b46c', '#c98a4a', '#9c6530'])), E(16, 6.3, 1.3, 1.3, '#ffd23f')];
+  if (hat === 'pirate') return [cap('#d8343f', 7), LN(4.5, 8.8, 27.5, 8.8, 2, '#a5202c'), LN(27, 9, 30.5, 13, 1.8, '#d8343f'), LN(6, 9.5, 27, 17, 0.9, INK), E(21, 13.4, 3.8, 4, INK)];
+  if (hat === 'ninja') return [RC(4.6, 7.2, 27.4, 10.4, '#c93a3a'), RC(14, 7.4, 18, 10.2, '#d9dce8'), LN(27, 9, 31, 5.5, 1.8, '#c93a3a'), LN(27, 9.5, 31, 13, 1.8, '#c93a3a')];
+  if (hat === 'robot') return [LN(16, 5, 16, 1.6, 1.2, '#4a5068'), E(16, 1.8, 1.8, 1.8, '#ff4a4a'), blink ? null : E(11, 13.6, 1.7, 2.2, '#35e6ff'), blink ? null : E(21, 13.6, 1.7, 2.2, '#35e6ff'), E(5.4, 16, 1.2, 1.2, '#4a5068'), E(26.6, 16, 1.2, 1.2, '#4a5068')].filter(Boolean);
+  if (hat === 'vampire') return [cap('#231638', 6.6), tri(12, 6.5, 16, 11.5, 20, 6.5, '#231638'), blink ? null : E(12, 14, 1.3, 1.7, '#d8202a'), blink ? null : E(22, 14, 1.3, 1.7, '#d8202a'), tri(11.5, 24.8, 13, 28.6, 14.5, 25.4, '#ffffff'), tri(17.5, 25.4, 19, 28.6, 20.5, 24.8, '#ffffff')].filter(Boolean);
+  if (hat === 'astro') return [(x, y) => { const d = Math.hypot((x - 16) / 14.6, (y - 16) / 14.6); return d > 0.9 && d <= 1.02 ? (y < 14 ? '#ffffff' : '#b8c4e0') : null; }, LN(6.5, 9.5, 10, 6, 1.1, '#ffffff'), LN(25, 5.5, 28, 2.4, 1, '#d9dce8'), E(28.4, 2.4, 1.5, 1.5, '#ff8a2a')];
+  if (hat === 'knight') return [E(17, 2.6, 5.5, 2.3, '#e0304a', -0.25), cap('#c3c9da', 7.6), LN(5, 9, 27, 9, 2, '#7d859c'), LN(16, 4, 16, 9, 1.6, '#7d859c'), E(9, 6.5, 1.6, 1, '#ffffff', -0.5)];
+  if (hat === 'crown') return [RC(8.5, 5, 23.5, 9, '#ffd23f'), tri(8.5, 6, 10, 0.6, 13, 6, '#ffd23f'), tri(13, 6, 16, 0.2, 19, 6, '#ffd23f'), tri(19, 6, 22, 0.6, 23.5, 6, '#ffd23f'), E(16, 7, 1.4, 1.4, '#e0304a'), E(11, 7, 1, 1, '#35a8ff'), E(21, 7, 1, 1, '#35a8ff')];
+  if (hat === 'shine') return [LN(7, 6, 7, 11, 1, '#ffffff'), LN(4.5, 8.5, 9.5, 8.5, 1, '#ffffff'), LN(25, 22, 25, 26, 1, '#ffffff'), LN(23, 24, 27, 24, 1, '#ffffff'), LN(19, 6, 22, 7.5, 1, '#fffbe0')];
+  return [];
+}
+
+// Met toutes les images du héros à la couleur du skin choisi : course, vaisseau, boule, araignée, carte, interface et stand de tir
+function applySkin() {
+  const s = skinOf(SK.cur);
+  HEROF[0] = mkHero(false, s); HEROF[1] = mkHero(true, s);
+  buildChunks(); HEAD = mkHead(s); GR_BODY = mkGrBody(s);
+}
+
+// ----- Interface du vestiaire -----
+const skEl = document.getElementById('skins'), skGrid = document.getElementById('skinCards');
+let skAt = 0, skArm = '';
+function skFace(s) {
+  const c = document.createElement('canvas'); c.width = 32; c.height = 32; c.className = 'skface'; c.setAttribute('aria-hidden', 'true');
+  c.getContext('2d').drawImage(mkHero(false, s), 0, 0, 32, 32); return c;
+}
+function renderSkins() {
+  const own = SK.own.length;
+  document.getElementById('skinInfo').textContent = 'Pièces : ' + money() + ' · Étoiles : ' + starTotal() + '/' + LEVELS.length * 3 + ' · Skins : ' + own + '/' + SKINLIST.length;
+  skGrid.textContent = '';
+  SKINLIST.forEach(s => {
+    const has = SK.own.includes(s.id), open = skUnlocked(s), on = SK.cur === s.id;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'skin-' + s.id;
+    b.className = 'skin' + (on ? ' on' : '') + (!has && !open ? ' locked' : '');
+    const n = document.createElement('b'); n.textContent = s.name;
+    const t = document.createElement('small'), bar = document.createElement('i'), fill = document.createElement('i');
+    bar.className = 'skbar'; bar.append(fill);
+    let ratio = 0;
+    if (on) t.textContent = 'Porté';
+    else if (has) t.textContent = 'Porter';
+    else if (!open) { const [a, z] = s.goal.need(); t.textContent = '🔒 ' + s.goal.label + ' (' + a + '/' + z + ') + ' + s.price + ' pièces'; ratio = a / z; }
+    else { t.textContent = skArm === s.id ? 'Confirmer : ' + s.price + ' pièces ?' : 'Acheter : ' + s.price + ' pièces'; ratio = money() / s.price; }
+    b.disabled = !has && (!open || money() < s.price);
+    b.append(skFace(s), n, t); if (!has) { fill.style.width = Math.min(100, ratio * 100) + '%'; b.append(bar); }
+    b.addEventListener('click', () => skPick(s)); skGrid.appendChild(b);
+  });
+}
+function skPick(s) {
+  if (skEl.hidden || performance.now() - skAt < 350) return;
+  if (SK.own.includes(s.id)) { SK.cur = s.id; skArm = ''; applySkin(); saveSkins(); tone(880, 0.08, 'square', 0.05); }
+  else {
+    if (!skUnlocked(s) || money() < s.price) return;
+    if (skArm !== s.id) { skArm = s.id; renderSkins(); return; } // deux touches : un achat aussi cher ne doit pas partir par erreur
+    pay(s.price); SK.own.push(s.id); SK.cur = s.id; skArm = ''; applySkin(); saveSkins(); saveGame();
+    [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, 0.12, 'square', 0.05, 0, (ac ? ac.currentTime : 0) + k * 0.08));
+  }
+  renderSkins();
+}
+function openSkins() { if (state !== 'map') return; if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; } skAt = performance.now(); skArm = ''; renderSkins(); skEl.hidden = false; mapbar.hidden = true; }
+function closeSkins() { if (skEl.hidden) return; skEl.hidden = true; if (state === 'map') { mapbar.hidden = false; refreshMapBar(); } cv.focus({ preventScroll: true }); }
+document.getElementById('mapSkins').addEventListener('click', () => { initAudio(); openSkins(); });
+document.getElementById('skinClose').addEventListener('click', closeSkins);
+
+// ----- Note de mise à jour : montrée une seule fois, à la première ouverture de cette version -----
+const NOTE_V = '31', newsEl = document.getElementById('news');
+try { if (localStorage.getItem('groink-note') !== NOTE_V) newsEl.hidden = false; } catch (e) {}
+document.getElementById('newsOk').addEventListener('click', () => { newsEl.hidden = true; try { localStorage.setItem('groink-note', NOTE_V); } catch (e) {} cv.focus({ preventScroll: true }); });
+applySkin();
+
 // ---------- Boucle et commandes ----------
 let lastSt = '';
 function frame(t) {
@@ -5623,6 +5764,7 @@ function frame(t) {
   render();
 }
 function press() {
+  if (!newsEl.hidden || !skEl.hidden) return;
   initAudio();
   holding = true;
   if (state === 'title') { if (hasSave) goMap(); else newGame(); oink(); }
@@ -5653,21 +5795,22 @@ document.addEventListener('click', (e) => {
   if (!b.contains(downOn) || (pn && performance.now() - (pn.openAt || 0) < 700)) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 for (const el of [perksEl, contEl]) new MutationObserver(() => { if (!el.hidden) { el.openAt = performance.now(); el.classList.add('lock'); setTimeout(() => el.classList.remove('lock'), 700); } }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
-const cvDown = (e) => { e.preventDefault(); wTouch = e.pointerType === 'touch'; const r = cv.getBoundingClientRect(); ptr = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; if (state === 'play' && world.mode === 4 && wTouch) { if (ptr.x < W / 2) { duckHeld = true; duckPtr = e.pointerId; return; } duckHeld = false; } press(); }; // dino au doigt : moitié gauche = se baisser, moitié droite = sauter (sauter relève toujours)
+const cvDown = (e) => { e.preventDefault(); wTouch = e.pointerType === 'touch'; const r = cv.getBoundingClientRect(); ptr = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; press(); };
 cv.addEventListener('pointerdown', cvDown);
 // au doigt, les marges autour du jeu comptent aussi comme zone d'appui
-window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || e.target === cv || !['play', 'intro', 'win'].includes(state) || (e.target.closest && e.target.closest('button,input,select,a,label,.editor,.perks,.admin,.bar'))) return; document.body.classList.remove('menu'); cvDown(e); });
+window.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' || e.target === cv || !['play', 'intro', 'win'].includes(state) || (e.target.closest && e.target.closest('button,input,select,a,label,.editor,.perks,.bar'))) return; document.body.classList.remove('menu'); cvDown(e); });
 document.getElementById('phMenu').addEventListener('click', () => document.body.classList.toggle('menu'));
-const pointerEnd = (e) => { if (e.pointerId === duckPtr) { duckHeld = false; duckPtr = -1; } else release(); };
+const pointerEnd = () => release();
 window.addEventListener('pointerup', pointerEnd);
 window.addEventListener('pointercancel', pointerEnd);
-window.addEventListener('blur', () => { release(); duckHeld = false; duckPtr = -1; });
+window.addEventListener('blur', () => release());
 window.addEventListener('keydown', (e) => {
   if (state === 'edit') return; // l'atelier est une page de formulaire : aucune touche de jeu
   if (TEST && e.code === 'Escape') { exitTest(); return; }
   if (e.code === 'KeyM') { toggleSound(); return; }
   if (state === 'map') {
     if (!shopEl.hidden) { if (e.code === 'Escape') closeShop(); return; }
+    if (!skEl.hidden) { if (e.code === 'Escape') closeSkins(); return; }
     if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') mapMove(-1);
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') mapMove(1);
@@ -5683,13 +5826,12 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyN' && state === 'title') { initAudio(); startNewRun(); return; }
   if (e.code === 'KeyR') { if (state === 'shoot') { westReload(SG); return; } restartLevel(); return; }
-  if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (state === 'play') { e.preventDefault(); duckHeld = true; } return; }
-  if (!['Space', 'ArrowUp', 'KeyW'].includes(e.code)) return;
+  if (!['Space', 'ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(e.code)) return;
   if (e.target && e.target.tagName === 'BUTTON') return;
   e.preventDefault();
   if (e.repeat) holding = true; else press();
 });
-window.addEventListener('keyup', (e) => { if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) release(); else if (e.code === 'ArrowDown' || e.code === 'KeyS') duckHeld = false; });
+window.addEventListener('keyup', (e) => { if (['Space', 'ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(e.code)) release(); });
 function restartLevel() {
   if (state !== 'play' && state !== 'dead' && state !== 'shoot') return; // pas depuis l'écran « plus de cœurs » : ce serait un continue gratuit
   initAudio(); beginLevel(); oink();
@@ -5753,7 +5895,7 @@ const ED_P = {
   MS: ['Phase Vaisseau', '#ff4f9a', 'Portail rose : maintiens pour monter, relâche pour descendre, passe entre les piliers.', [['n', 'colonnes', 2, 14, 1, 5], ['gap', 'passage (tuiles)', 3, 6, 1, 4], ['step', 'dénivelé max', 0, 3, 1, 2], ['seed', 'variante', 1, 99, 1, 1], ['d', 'espace après', 3, 20, 1, 6]]],
   MW: ['Phase Wave', '#3ad0ff', 'Portail bleu : maintiens = diagonale vers le haut, relâche = vers le bas. Les piliers sont mortels.', [['n', 'colonnes', 2, 14, 1, 5], ['gap', 'passage (tuiles)', 2, 5, 1, 3], ['step', 'dénivelé max', 0, 3, 1, 2], ['seed', 'variante', 1, 99, 1, 1], ['d', 'espace après', 3, 20, 1, 6]]],
   MB: ['Phase Boule', '#ffa63a', 'Portail orange : un appui inverse la gravité (sol / plafond). Pics et blocs au sol et au plafond.', [['n', 'obstacles', 2, 14, 1, 6], ['sp', 'écart', 8, 14, 1, 10], ['seed', 'variante', 1, 99, 1, 1], ['d', 'espace après', 3, 20, 1, 6]]],
-  MD: ['Phase Dino', '#6fe06a', 'Portail vert : saute les cactus (espace) et baisse-toi sous les oiseaux (flèche bas ; au doigt : gauche = baisser, droite = sauter).', [['n', 'obstacles', 2, 14, 1, 6], ['sp', 'écart', 7, 14, 1, 9], ['bird', 'oiseaux (%)', 0, 60, 10, 30], ['seed', 'variante', 1, 99, 1, 1], ['d', 'espace après', 3, 20, 1, 6]]],
+  MD: ['Phase araignée', '#6fe06a', 'Portail vert : un appui et Groink file au plafond ou redescend au sol.', [['n', 'obstacles', 2, 14, 1, 6], ['sp', 'écart', 7, 14, 1, 9], ['bird', 'oiseaux (%)', 0, 60, 10, 30], ['seed', 'variante', 1, 99, 1, 1], ['d', 'espace après', 3, 20, 1, 6]]],
   CP: ['Drapeau', '#3fbf5a', 'Point de contrôle : tu repars d\'ici après une mort.', [['d', 'piste après', 5, 14, 1, 8]]]
 };
 const ED_CATS = [['Sol', ['S', 'B', 'G', 'GI', 'ST']], ['Plateformes', ['PF', 'SB', 'T', 'MV']], ['Pièges', ['A', 'W', 'R', 'BM', 'F', 'PI']], ['Sauts', ['PG', 'PH']], ['Phases', ['MS', 'MW', 'MB', 'MD']], ['Bonus', ['H', 'Z', 'ZE', 'CP']], ['Modèles', null]];
@@ -5773,10 +5915,6 @@ let ED = null, edSel = -1, edFail = -1, edBusy = false, edMem = [], edSaveFail =
 const edUI = {};
 const edClamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const edThemeSrc = t => LEVELS[(ED_THEMES.find(x => x[0] === t) || ED_THEMES[0])[2]];
-function edBlank(theme) {
-  const s = edThemeSrc(theme || 'meadow');
-  return { name: 'MON NIVEAU', theme: theme || 'meadow', dbl: !!s.dbl, grav: s.grav || 1, speed: s.speed || 112, pieces: [['S', 2, 10], ['G', 2, 10], ['B', 2, 1, 10], ['CP', 8], ['S', 1, 9], ['T', 4, 1, 10]], ver: null };
-}
 const edFixSB = q => {
   if (q[0] === 'SB') { q[2] = Math.max(1, Math.min(q[2], q[1] - 1)); q[3] = Math.max(1, Math.min(q[3], q[1] - q[2])); }
   if (q[0] === 'PF') { if (q[2] + q[3] > 7) q[2] = 7 - q[3]; q[4] = Math.min(q[4], q[1]); q[5] = Math.max(0, Math.min(q[5], q[1] - q[4])); }
@@ -5835,10 +5973,157 @@ async function svCheck(L, G, prog) {
     if (to >= ends) return { ok: true };
   }
 }
-const edSigOf = d => JSON.stringify([d.theme, d.dbl, d.grav, d.speed, d.pieces]), edSig = () => edSigOf(ED);
+// ---------- Modèle V30 : éléments posés librement sur une grille (x en tuiles, y en tuiles au-dessus du sol) ----------
+const ED_SAFE = 8, ED_ROWS = 8, ED_LEN = 2000, ED_OBJ = 3000;
+// k : [nom, paramètres [clé, libellé, min, max, pas, défaut]]
+const EO = {
+  B: ['Bloc', []], BH: ['Dalle', []], S: ['Pic', []], SC: ['Pic suspendu', []], G: ['Trou', []], PAD: ['Tremplin', []],
+  MV: ['Plateforme mobile', [['w', 'largeur', 1, 6, 1, 3], ['y0', 'hauteur', 6, 60, 2, 12], ['amp', 'amplitude', 0, 40, 4, 20], ['per', 'période', 1.5, 4, 0.1, 2.5], ['ph', 'phase', 0, 6.3, 0.3, 0]]],
+  PI: ['Pistons', [['w', 'largeur', 1, 4, 1, 1], ['per', 'période', 1.2, 2.5, 0.05, 1.7], ['ph', 'phase', 0, 1, 0.05, 0.3]]],
+  SAW: ['Scie', [['amp', 'amplitude', 0, 48, 8, 24], ['per', 'période', 1.5, 3.5, 0.1, 2.4], ['ph', 'phase', 0, 6.3, 0.3, 0]]],
+  AX: ['Boulet', [['per', 'période', 1.5, 3.5, 0.1, 2.6], ['amp', 'amplitude', 0.4, 0.7, 0.05, 0.5], ['ph', 'phase', 0, 6.3, 0.3, 0]]],
+  RO: ['Tonneau', [['v', 'vitesse', 30, 120, 5, 70]]], BM: ['Bombe', []],
+  BI: ['Oiseau', [['h', 'hauteur', 14, 100, 2, 40], ['v', 'vitesse', 0, 100, 5, 60]]],
+  CN: ['Pièce', []], HT: ['Cœur', []], CP: ['Drapeau', []], END: ['Arrivée', []],
+  P0: ['Portail cube', []], P1: ['Portail vaisseau', []], P2: ['Portail wave', []], P3: ['Portail boule', []], P4: ['Portail araignée', []],
+  V: ['Portail vitesse', [['m', 'vitesse ×', 0.5, 1.6, 0.1, 1.3]]]
+};
+const EO_TABS = [['Blocs', ['B', 'BH', 'MV']], ['Pics', ['S', 'SC', 'G', 'PI']], ['Pièges', ['SAW', 'AX', 'RO', 'BM', 'BI']], ['Portails', ['P0', 'P1', 'P2', 'P3', 'P4', 'V']], ['Bonus', ['PAD', 'CN', 'HT', 'CP', 'END']], ['Modèles', null]];
+const EO_GROUND = ['PAD', 'PI', 'SAW', 'RO', 'BM', 'CP', 'END', 'P0', 'P1', 'P2', 'P3', 'P4', 'V', 'AX', 'MV', 'G']; // posés au sol : la ligne touchée n'importe pas
+const EO_CELL = ['B', 'BH', 'S', 'SC']; // une seule matière par case
+const eoNew = (k, x, y) => [k, x, y, ...EO[k][1].map(p => p[5])];
+function eoClean(o) {
+  if (!Array.isArray(o) || !EO[o[0]]) return null;
+  let x = Number(o[1]), y = Number(o[2]); if (!isFinite(x) || !isFinite(y)) return null;
+  const q = [o[0], Math.round(edClamp(x, 0, ED_LEN) * 1000) / 1000, Math.round(edClamp(y, 0, o[0] === 'CN' || o[0] === 'HT' ? ED_ROWS + 2 : ED_ROWS - 1) * 1000) / 1000];
+  EO[o[0]][1].forEach((p, i) => { let v = Number(o[i + 3]); if (!isFinite(v)) v = p[5]; q.push(Math.round(edClamp(v, p[2], p[3]) * 1000) / 1000); });
+  return q;
+}
+function eoEndTile(objs) {
+  const e = objs.find(o => o[0] === 'END'); if (e) return e[1];
+  let m = 20; objs.forEach(o => { m = Math.max(m, o[1] + (o[0] === 'MV' || o[0] === 'PI' ? o[3] : 1)); }); return Math.ceil(m) + 8;
+}
+// Fusionne les cases voisines en rectangles (le moteur n'aime pas les jointures), sans dépasser `cap` tuiles de large
+function eoRects(cells, cap) {
+  const cols = new Map();
+  cells.forEach(([x, y]) => { if (!cols.has(x)) cols.set(x, []); cols.get(x).push(y); });
+  const out = [], open = new Map();
+  [...cols.keys()].sort((a, b) => a - b).forEach(x => {
+    const ys = [...new Set(cols.get(x))].sort((a, b) => a - b); let i = 0;
+    while (i < ys.length) {
+      let j = i; while (j + 1 < ys.length && ys[j + 1] === ys[j] + 1) j++;
+      const key = ys[i] + ':' + (j - i + 1), r = open.get(key);
+      if (r && r.x + r.w === x && r.w < cap) r.w++;
+      else { const n = { x, y: ys[i], w: 1, h: j - i + 1 }; out.push(n); open.set(key, n); }
+      i = j + 1;
+    }
+  });
+  return out;
+}
+// Éléments -> niveau jouable (mêmes tableaux que les niveaux du jeu, construits par le même levelBuilder)
+function eoBuild(d) {
+  const L = levelBuilder(), src = edThemeSrc(d.theme), T = TILE, warn = [];
+  L.theme = d.theme; L.title = String(d.name || 'MON NIVEAU').toUpperCase().slice(0, 24); L.music = src.music; L.speed = d.speed;
+  if (d.dbl) L.dbl = 1; if (d.grav !== 1) L.grav = d.grav;
+  const solid = [], half = [], gaps = [], portals = [], speeds = [], end = eoEndTile(d.obj);
+  L.endX = end * T;
+  for (const o of d.obj) {
+    const [k, x, y, a, b, c, e, f] = o, X = x * T, top = GY - (y + 1) * T;
+    if (k === 'B') solid.push([x, y]);
+    else if (k === 'BH') half.push([x, y]);
+    else if (k === 'S') L.spikes.push({ x: X, y: top });
+    else if (k === 'SC') L.spikes.push({ x: X, y: top, f: 1 });
+    else if (k === 'G') gaps.push(x);
+    else if (k === 'PAD') L.pads.push({ x: X, w: T });
+    else if (k === 'MV') L.movers.push({ x: X, w: a * T, y0: b, amp: c, per: e, ph: f });
+    else if (k === 'PI') L.pistons.push({ x: X, w: a * T, per: b, ph: c });
+    else if (k === 'SAW') L.saws.push({ x: X + 8, amp: a, per: b, ph: c });
+    else if (k === 'AX') L.axes.push({ x: X + 8, y: 6, len: 130, per: a, amp: b, ph: c });
+    else if (k === 'RO') L.rollers.push({ x: X * (SPEED + a) / SPEED, xm: X, v: a });
+    else if (k === 'BM') L.bombs.push({ x: X + 8, tl: (X - 40) / SPEED });
+    else if (k === 'BI') L.birds.push(Object.assign({ x: X * (SPEED + b) / SPEED, xm: X, h: a, v: b }, a < 20 ? { wb: 0 } : {}));
+    else if (k === 'CN' || k === 'HT') L.coins.push({ x: X + 8, y: GY - y * T - 8, k: k === 'CN' ? 'c' : 'h' });
+    else if (k === 'CP') L.checkpoints.push(X);
+    else if (k === 'V') speeds.push([x, a]);
+    else if (k[0] === 'P') portals.push([x, +k[1]]);
+  }
+  eoRects(solid, 8).forEach(r => L.blocks.push({ x: r.x * T, y: GY - (r.y + r.h) * T, w: r.w * T, h: r.h * T }));
+  // dalles : demi-hauteur, partie haute de la case
+  eoRects(half, 8).forEach(r => { for (let j = 0; j < r.h; j++) L.blocks.push({ x: r.x * T, y: GY - (r.y + j + 1) * T, w: r.w * T, h: T / 2, half: 1 }); });
+  // trous : colonnes voisines réunies ; 1 px de recouvrement entre deux morceaux pour ne laisser aucune couture
+  const gs = eoRects(gaps.map(x => [x, 0]), 16); gs.forEach((r, i) => L.gaps.push({ x: r.x * T, w: r.w * T + (gs[i + 1] && gs[i + 1].x === r.x + r.w ? 1 : 0) }));
+  L.checkpoints.sort((a, b) => a - b);
+  portals.sort((a, b) => a[0] - b[0]).forEach(([x, m], i) => { const nx = portals[i + 1] ? portals[i + 1][0] : end + 2; if (m && nx > x) L.modes.push({ x0: x * T, x1: nx * T, m }); });
+  speeds.sort((a, b) => a[0] - b[0]).forEach(([x, m], i) => { const nx = speeds[i + 1] ? speeds[i + 1][0] : end + 2; if (m !== 1 && nx > x) L.zones.push({ x0: x * T, x1: nx * T, m }); });
+  L.checkpoints.forEach((c, i) => { if (L.gaps.some(g => c + 7 > g.x && c + 7 < g.x + g.w) || L.blocks.some(k => k.x < c + PS && k.x + k.w > c && k.y + k.h > GY - PS)) warn.push('Le drapeau n°' + (i + 1) + ' est dans un bloc ou au-dessus d\'un trou.'); });
+  return { L, warn };
+}
+// Niveau déjà construit (ancien format à pièces, ou modèle) -> éléments de la grille
+function eoFromLevel(L) {
+  const T = TILE, r = v => Math.round(v * 1000) / 1000, out = [], add = (k, x, y, ...p) => out.push([k, r(x), r(y), ...p.map(r)]);
+  L.blocks.forEach(b => { for (let i = 0; i < b.w; i += T) for (let j = 0; j < b.h; j += T) add(b.half ? 'BH' : 'B', (b.x + i) / T, (GY - (b.y + j)) / T - 1); });
+  const turn = v => mod(v, 2 * Math.PI); // une phase négative (niveau recalé après un drapeau) reste la même au tour près
+  L.spikes.forEach(s => add(s.f ? 'SC' : 'S', s.x / T, (GY - s.y) / T - 1));
+  L.gaps.forEach(g => { for (let i = 0; i < g.w; i += T) add('G', (g.x + i) / T, 0); });
+  L.pads.forEach(p => { for (let i = 0; i < p.w; i += T) add('PAD', (p.x + i) / T, 0); });
+  L.movers.forEach(m => add('MV', m.x / T, 0, m.w / T, m.y0, m.amp, m.per, turn(m.ph)));
+  L.pistons.forEach(p => add('PI', p.x / T, 0, p.w / T, p.per, mod(p.ph, 1)));
+  L.saws.forEach(s => add('SAW', (s.x - 8) / T, 0, s.amp, s.per, turn(s.ph)));
+  L.axes.forEach(a => add('AX', (a.x - 8) / T, 0, a.per, a.amp, turn(a.ph)));
+  L.rollers.forEach(o => add('RO', o.xm / T, 0, o.v));
+  L.bombs.forEach(b => add('BM', (b.x - 8) / T, 0));
+  L.birds.forEach(b => add('BI', b.xm / T, 0, b.h, b.v));
+  L.coins.forEach(c => add(c.k === 'h' ? 'HT' : 'CN', (c.x - 8) / T, (GY - c.y - 8) / T));
+  L.checkpoints.forEach(c => add('CP', c / T, 0));
+  L.modes.forEach(z => { add('P' + z.m, z.x0 / T, 0); if (!L.modes.some(q => q.x0 === z.x1)) add('P0', z.x1 / T, 0); });
+  L.zones.forEach(z => { add('V', z.x0 / T, 0, z.m); if (!L.zones.some(q => q.x0 === z.x1)) add('V', z.x1 / T, 0, 1); });
+  return out;
+}
+// Ancien niveau (liste de pièces) : les pièces « à pics » au-dessus de la grille ou trop décalées sont conservées telles que construites
+const eoFromPieces = d => eoFromLevel(edBuild(d).L).map(eoClean).filter(Boolean);
+// Modèles : groupes prêts à poser, ramenés à la colonne 0
+const EO_STAMPS = [
+  ...ED_TPL.map(t => [t[0], t[2]]),
+  ['Tremplin', [['PG', 4, 1, 6]]], ['Phase vaisseau', [['MS', 5, 4, 2, 3, 6]]], ['Phase wave', [['MW', 5, 3, 2, 8, 6]]], ['Phase boule', [['MB', 6, 10, 4, 6]]], ['Phase araignée', [['MD', 6, 9, 45, 2, 6]]]
+];
+let eoStampCache = [];
+function eoStamp(i) {
+  if (!eoStampCache[i]) {
+    const objs = eoFromPieces({ theme: 'meadow', name: '', dbl: false, grav: 1, speed: 112, pieces: EO_STAMPS[i][1] });
+    const x0 = Math.min(...objs.map(o => o[1])); eoStampCache[i] = objs.map(o => { const q = o.slice(); q[1] = Math.round((q[1] - Math.floor(x0)) * 1000) / 1000; return q; });
+  }
+  return eoStampCache[i];
+}
+// ---------- Stockage : localStorage (try/catch) avec repli en mémoire ----------
+function edLoadAll() { try { const a = JSON.parse(localStorage.getItem(ED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return edMem; } }
+function edStoreAll(a) { edMem = a; try { localStorage.setItem(ED_KEY, JSON.stringify(a)); edSaveFail = false; } catch (e) { edSaveFail = true; } }
+function edDraftSave() { clearTimeout(edTimer); edTimer = setTimeout(edDraftNow, 400); }
+function edDraftNow() { if (!ED) return; clearTimeout(edTimer); try { localStorage.setItem(ED_DRAFT, JSON.stringify(edPack(ED))); } catch (e) {} }
+window.addEventListener('pagehide', edDraftNow);
+const edSigOf = d => JSON.stringify([d.theme, d.dbl, d.grav, d.speed, d.obj]), edSig = () => edSigOf(ED);
+const edPack = d => ({ n: d.name, t: d.theme, d: d.dbl ? 1 : 0, g: d.grav, s: d.speed, o: d.obj, v: d.ver && d.ver.ok ? d.ver.G : 0 });
+function edUnpack(o) {
+  if (!o || typeof o !== 'object' || !ED_THEMES.some(t => t[0] === o.t)) return null;
+  const d = { name: String(o.n || 'MON NIVEAU').slice(0, 24), theme: o.t, dbl: !!o.d, grav: edClamp(Number(o.g) || 1, 0.4, 1.5), speed: edClamp(Math.round(Number(o.s) || 112), 90, 200), obj: [], ver: null };
+  if (Array.isArray(o.o)) {
+    if (o.o.length > ED_OBJ) return null;
+    d.obj = o.o.map(eoClean); if (d.obj.some(q => !q)) return null;
+    if (o.v) d.ver = { ok: true, G: o.v, sig: edSigOf(d) };
+  } else if (Array.isArray(o.p) && o.p.length <= ED_MAX) { // niveau créé avec l'ancien atelier
+    const ps = o.p.map(edSanitizePiece); if (ps.some(p => !p)) return null;
+    d.obj = eoFromPieces({ ...d, pieces: ps });
+  } else return null;
+  return d;
+}
+const edBlank = theme => {
+  const s = edThemeSrc(theme || 'meadow'), o = [];
+  [['S', 16, 0], ['CN', 16, 2], ['G', 24, 0], ['G', 25, 0], ['B', 32, 0], ['B', 33, 0], ['CN', 33, 2]].forEach(p => o.push(eoNew(...p)));
+  return { name: 'MON NIVEAU', theme: theme || 'meadow', dbl: !!s.dbl, grav: s.grav || 1, speed: s.speed || 112, obj: o, ver: null };
+};
+// ---------- Vérification ----------
 async function edVerify() {
-  if (edBusy) return; if (!ED.pieces.length) { edSay('Ajoute au moins une pièce.', 'bad'); return; }
-  const b = edBuild(ED), god = ADMIN.god, sig = edSig(); ADMIN.god = false; edBusy = true; edFail = -1; edRefresh();
+  if (edBusy) return; if (!ED.obj.length) { edSay('Pose au moins un élément.', 'bad'); return; }
+  const b = eoBuild(ED), sig = edSig(); edBusy = true; edFail = -1; edRefresh();
   try {
     let res = null, fail = null;
     for (const G of [20, 14, 8]) {
@@ -5848,29 +6133,144 @@ async function edVerify() {
     if (sig !== edSig()) { edSay('Le niveau a changé pendant l\'analyse : relance la vérification.', 'bad'); return; }
     const bad = b.L.checkpoints.map((c, i) => svSpawnOK(b.L, i) ? -1 : i).filter(i => i >= 0);
     if (res) {
-      const lbl = res === 20 ? 'TRÈS FACILE (beaucoup de marge)' : res === 14 ? 'NORMAL (marge correcte)' : 'EXIGEANT (timing serré)';
+      const lbl = res === 20 ? 'TRÈS FACILE' : res === 14 ? 'NORMAL' : 'EXIGEANT';
       ED.ver = { ok: true, G: res, sig };
-      edSay('FAISABLE : ' + lbl + '. ' + (bad.length ? 'Attention : le drapeau n°' + (bad[0] + 1) + ' réapparaît trop près d\'un obstacle.' : 'Tous les drapeaux sont sûrs.') + (b.warn.length ? ' ' + b.warn.join(' ') : ''), bad.length ? 'warn' : 'ok');
+      const notes = [...b.warn]; if (bad.length) notes.push('Le drapeau n°' + (bad[0] + 1) + ' réapparaît trop près d\'un obstacle.');
+      edSay('FAISABLE : ' + lbl + '. ' + (notes.length ? notes.join(' ') : 'Drapeaux sûrs.'), notes.length ? 'warn' : 'ok');
     } else {
-      let i = 0; while (i + 1 < b.starts.length - 1 && b.starts[i + 1] <= fail.at) i++;
-      edFail = i; ED.ver = { ok: false, sig };
-      edSay('AUCUNE SOLUTION trouvée vers la tuile ' + fail.at + ' (pièce n°' + (i + 1) + ' : ' + ED_P[ED.pieces[i][0]][0] + '). Trop dur ou impossible : écarte les pièges, ajoute de la piste ou un drapeau.', 'bad');
+      edFail = fail.at; ED.ver = { ok: false, sig }; edView.x = Math.max(0, fail.at * TILE - 120);
+      edSay('AUCUNE SOLUTION : ça bloque vers la colonne ' + fail.at + ' (en rouge). Écarte les pièges ou ajoute un appui.', 'bad');
     }
   } catch (e) { edSay('Erreur pendant l\'analyse : ' + (e && e.message || e), 'bad'); }
-  finally { ADMIN.god = god; edBusy = false; edRefresh(); }
+  finally { edBusy = false; edRefresh(); }
 }
-// ---------- Stockage : localStorage (try/catch) avec repli en mémoire ----------
-function edLoadAll() { try { const a = JSON.parse(localStorage.getItem(ED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return edMem; } }
-function edStoreAll(a) { edMem = a; try { localStorage.setItem(ED_KEY, JSON.stringify(a)); edSaveFail = false; } catch (e) { edSaveFail = true; } }
-function edDraftSave() { clearTimeout(edTimer); edTimer = setTimeout(() => { try { localStorage.setItem(ED_DRAFT, JSON.stringify(edPack(ED))); } catch (e) {} }, 400); }
-const edPack = d => ({ n: d.name, t: d.theme, d: d.dbl ? 1 : 0, g: d.grav, s: d.speed, p: d.pieces, v: d.ver && d.ver.ok ? d.ver.G : 0 });
-function edUnpack(o) {
-  if (!o || typeof o !== 'object' || !ED_THEMES.some(t => t[0] === o.t) || !Array.isArray(o.p) || o.p.length > ED_MAX) return null;
-  const ps = o.p.map(edSanitizePiece); if (ps.some(p => !p)) return null;
-  const d = { name: String(o.n || 'MON NIVEAU').slice(0, 24), theme: o.t, dbl: !!o.d, grav: edClamp(Number(o.g) || 1, 0.4, 1.5), speed: edClamp(Math.round(Number(o.s) || 112), 90, 200), pieces: ps, ver: null };
-  if (o.v) d.ver = { ok: true, G: o.v, sig: edSigOf(d) };
-  return d;
+// ---------- Dessin de la grille ----------
+const edView = { x: 0, z: 2, mode: 'build', tool: 'B', tab: 0, swipe: false, sel: -1 };
+const edBgCache = {};
+function edBg(theme) { // fond du jeu, peint une fois par univers sur le canvas (masqué) puis recopié
+  if (!edBgCache[theme]) {
+    const c = mk(W, H), old = LEVEL;
+    useLevel(edThemeSrc(theme)); ctx.save(); ctx.setTransform(SC, 0, 0, SC, 0, 0);
+    if (SKINS[theme]) drawSkinBG(0, theme); else if (theme === 'castle') drawCastleBG(0); else if (theme === 'fair') drawFairBG(0); else drawMeadowBG(0);
+    ctx.restore(); c.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W, H); useLevel(old); edBgCache[theme] = c;
+  }
+  return edBgCache[theme];
 }
+const edImg = (g, img, x, y) => g.drawImage(img, x, y, img.width / (img.hr || 1), img.height / (img.hr || 1));
+const PORT_COL = ['#6ed36a', '#ff4f9a', '#3ad0ff', '#ffa63a', '#b57bff'], PORT_LBL = ['CUBE', 'VAISSEAU', 'WAVE', 'BOULE', 'ARAIGNEE'];
+// Emprise d'un élément en pixels de niveau (sert au dessin, à la sélection et à la suppression)
+function eoBox(o) {
+  const [k, x, y, a, b] = o, X = x * TILE, top = GY - (y + 1) * TILE;
+  if (k === 'B' || k === 'S' || k === 'SC' || k === 'CN' || k === 'HT') return { x: X, y: top, w: TILE, h: TILE };
+  if (k === 'BH') return { x: X, y: top, w: TILE, h: TILE / 2 };
+  if (k === 'G') return { x: X, y: GY, w: TILE, h: 32 };
+  if (k === 'PAD') return { x: X, y: GY - 8, w: TILE, h: 8 };
+  if (k === 'MV') return { x: X, y: GY - b - 8, w: a * TILE, h: 8 };
+  if (k === 'PI') return { x: X, y: GY - 14, w: a * TILE, h: 14 };
+  if (k === 'AX') return { x: X - 4, y: GY - 44, w: 24, h: 24 };
+  if (k === 'BI') return { x: X, y: GY - a - 8, w: TILE, h: TILE };
+  if (k === 'CP') return { x: X, y: GY - 40, w: 14, h: 40 };
+  if (k === 'END') return { x: X, y: CEIL, w: 8, h: GY - CEIL };
+  if (k[0] === 'P' && k.length === 2) return { x: X - 7, y: CEIL, w: 14, h: GY - CEIL };
+  if (k === 'V') return { x: X - 7, y: GY - 56, w: 14, h: 32 };
+  return { x: X, y: GY - TILE, w: TILE, h: TILE }; // SAW, RO, BM
+}
+function eoDraw(g, o, theme) {
+  const [k, x, , a] = o, bx = eoBox(o), X = bx.x, Y = bx.y, mid = X + bx.w / 2, cy = Y + bx.h / 2;
+  const disk = (px, py, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(px, py, r, 0, 6.2832); g.fill(); };
+  const rect = (rx, ry, rw, rh, col) => { g.fillStyle = col; g.fillRect(rx, ry, rw, rh); };
+  const label = (s, px, py, col) => { g.font = '7px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText(s, px + 1, py + 1); g.fillStyle = col || '#fff'; g.fillText(s, px, py); };
+  const blk = BLOCKSK[theme] || (theme === 'castle' ? STONE : theme === 'fair' ? GIFT : BLOCK);
+  if (k === 'B') g.drawImage(blk, X, Y, TILE, TILE);
+  else if (k === 'BH') { g.drawImage(blk, 0, 0, blk.width, blk.height / 2, X, Y, TILE, TILE / 2); rect(X, Y + 7, TILE, 1, INK); }
+  else if (k === 'S' || k === 'SC') {
+    const spr = SPIKESK[theme] || (theme === 'castle' ? FLAME[0] : theme === 'fair' ? HAT : PLANT[0]), im = SPIKESK[theme] ? SPIKE_LIS : outl(spr), w = im.width / (im.hr || 1), h2 = im.height / (im.hr || 1);
+    if (k === 'SC') { g.save(); g.translate(X, Y + TILE); g.scale(1, -1); g.drawImage(im, -1, -1, w, h2); g.restore(); } else g.drawImage(im, X - 1, Y - 1, w, h2);
+  } else if (k === 'G') { rect(X, GY - 2, TILE, 34, '#1b1230'); rect(X + 3, GY + 6, 10, 1, '#4a3a6a'); rect(X + 5, GY + 14, 6, 1, '#3a2c58'); }
+  else if (k === 'PAD') { rect(X, GY - 6, TILE, 6, INK); rect(X + 1, GY - 5, 14, 3, '#3fbf5a'); label('▲', mid, GY - 9, '#b9f57f'); }
+  else if (k === 'MV') { g.strokeStyle = 'rgba(181,123,255,0.9)'; g.setLineDash([2, 2]); g.strokeRect(X, Y - o[5], bx.w, o[5] + 8); g.setLineDash([]); rect(X, Y, bx.w, 8, INK); rect(X + 1, Y + 1, bx.w - 2, 5, '#b57bff'); label('↕', mid, Y + 8); }
+  else if (k === 'PI') { rect(X, GY - 4, bx.w, 4, INK); for (let i = 0; i < bx.w; i += 8) { g.fillStyle = '#e0304a'; g.beginPath(); g.moveTo(X + i, GY - 4); g.lineTo(X + i + 4, Y); g.lineTo(X + i + 8, GY - 4); g.fill(); } }
+  else if (k === 'SAW') { if (a) rect(mid - a, GY - 2, a * 2, 2, 'rgba(154,164,180,0.9)'); for (let i = 0; i < 8; i++) disk(mid + Math.cos(i * 0.785) * 7, GY - 8 + Math.sin(i * 0.785) * 7, 2, INK); disk(mid, GY - 8, 7, '#c3c9da'); disk(mid, GY - 8, 2, INK); }
+  else if (k === 'AX') { g.strokeStyle = '#6a5a80'; g.lineWidth = 2; g.beginPath(); g.moveTo(mid, 6); g.lineTo(mid, cy); g.stroke(); g.lineWidth = 1; disk(mid, cy, 9, INK); disk(mid, cy, 7, '#ff8a2a'); disk(mid - 2, cy - 2, 2, '#ffd23f'); }
+  else if (k === 'RO') { disk(mid, GY - 7, 7, INK); disk(mid, GY - 7, 6, '#c8933a'); rect(mid - 6, GY - 8, 12, 2, '#6a3f22'); label('←', mid, GY - 16); }
+  else if (k === 'BM') { disk(mid, GY - 7, 6, INK); disk(mid - 2, GY - 9, 2, '#8a8aa0'); rect(mid + 2, GY - 15, 2, 4, '#ffd23f'); }
+  else if (k === 'BI') { disk(mid, cy, 6, INK); disk(mid, cy, 5, '#4fb3ff'); rect(mid - 9, cy - 1, 5, 3, '#2f8fe0'); rect(mid + 3, cy - 2, 3, 3, '#ffd23f'); label('←', mid, Y - 1); }
+  else if (k === 'CN') edImg(g, COINF[0], X + 3, Y + 3);
+  else if (k === 'HT') edImg(g, HEART, X + 3, Y + 3);
+  else if (k === 'CP') { rect(X, Y, 2, 40, INK); rect(X + 2, Y, 12, 9, INK); rect(X + 2, Y + 1, 11, 7, '#3fbf5a'); }
+  else if (k === 'END') { for (let i = 0; i < (GY - CEIL) / 4; i++) { rect(X, CEIL + i * 4, 4, 4, i % 2 ? '#fff' : INK); rect(X + 4, CEIL + i * 4, 4, 4, i % 2 ? INK : '#fff'); } }
+  else {
+    const m = k === 'V' ? -1 : +k[1], col = m < 0 ? (a > 1 ? '#ff8a2a' : a < 1 ? '#2fa0d0' : '#ffffff') : PORT_COL[m];
+    g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.ellipse(mid, cy, 5, bx.h / 2 - 2, 0, 0, 6.2832); g.stroke(); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.lineWidth = 1;
+    label(m < 0 ? '×' + a : PORT_LBL[m], mid, m < 0 ? Y - 2 : Y - 1 + (x % 2 ? 0 : 9), col);
+  }
+}
+function edScale() { return edView.z / 2 * Math.min(edUI.cv.clientHeight / 160, edUI.cv.clientWidth / 224); } // au zoom 2 : 160 px de jeu en hauteur et au moins 14 colonnes en largeur
+function edPaint() {
+  const c = edUI.cv; if (!c || edEl.hidden) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), cw = c.clientWidth, ch = c.clientHeight; if (!cw || !ch) return;
+  if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
+  const s = edScale(), g = c.getContext('2d'), vw = cw / s, vh = ch / s;
+  const end = eoEndTile(ED.obj);
+  edView.x = edClamp(edView.x, 0, Math.max(0, (end + 6) * TILE - vw * 0.5));
+  const x0 = edView.x, y0 = GY + 26 - vh; // bas de la vue : 26 px sous la ligne du sol
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+  g.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); g.imageSmoothingEnabled = false;
+  const bg = edBg(ED.theme), bh = Math.max(vh, 180), bw = bh * W / H;
+  for (let k = Math.floor(x0 * 0.3 / bw), x = k * bw - x0 * 0.3; x < vw; x += bw, k++) { if (mod(k, 2)) { g.save(); g.translate(x + bw, vh - bh); g.scale(-1, 1); g.drawImage(bg, 0, 0, bw + 0.5, bh); g.restore(); } else g.drawImage(bg, x, vh - bh, bw + 0.5, bh); } // une bande sur deux en miroir : pas de couture
+  g.translate(-x0, -y0);
+  const t0 = Math.floor(x0 / TILE), t1 = t0 + Math.ceil(vw / TILE) + 1;
+  const gaps = new Set(ED.obj.filter(o => o[0] === 'G').map(o => o[1]));
+  if (GROUND[ED.theme]) for (let t = t0; t <= t1; t++) { if (gaps.has(t)) continue; const h2 = hash(t), v = ED.theme === 'fair' ? mod(t, 2) * 4 + (h2 & 3) : (h2 & 7); edImg(g, GROUND[ED.theme][v], t * TILE, GY - 2); }
+  // grille
+  g.fillStyle = 'rgba(255,255,255,0.28)';
+  for (let t = t0; t <= t1; t++) g.fillRect(t * TILE, GY - ED_ROWS * TILE, 0.6, ED_ROWS * TILE);
+  for (let j = 0; j <= ED_ROWS; j++) g.fillRect(x0, GY - j * TILE, vw, 0.6);
+  for (let t = Math.max(0, t0 - t0 % 5); t <= t1; t += 5) { g.font = '6px "Press Start 2P", monospace'; g.textAlign = 'left'; g.fillStyle = INK; g.fillText(String(t), t * TILE + 2, GY + 22); }
+  if (x0 < ED_SAFE * TILE) { g.fillStyle = 'rgba(43,29,58,0.28)'; g.fillRect(0, y0, ED_SAFE * TILE, GY - y0); edImg(g, HEROF[0], 2 * TILE - 8, GY - 16); g.fillStyle = '#fff'; g.font = '7px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillText('DEPART', 2 * TILE, GY - 24); }
+  const order = o => o[0] === 'G' ? 0 : (o[0][0] === 'P' && o[0].length === 2) || o[0] === 'V' ? 1 : 2;
+  ED.obj.map((o, i) => i).sort((a, b) => order(ED.obj[a]) - order(ED.obj[b])).forEach(i => { const o = ED.obj[i]; if (o[1] >= t0 - 6 && o[1] <= t1 + 3) eoDraw(g, o, ED.theme); });
+  if (!ED.obj.some(o => o[0] === 'END')) { g.fillStyle = 'rgba(255,210,63,0.85)'; g.fillRect(end * TILE, GY - ED_ROWS * TILE, 3, ED_ROWS * TILE); }
+  if (edFail >= 0) { g.fillStyle = 'rgba(224,48,74,0.35)'; g.fillRect((edFail - 1) * TILE, y0, 3 * TILE, GY - y0); }
+  const sel = ED.obj[edView.sel];
+  if (sel && edView.mode === 'edit') { const q = eoBox(sel); g.strokeStyle = '#2bff6a'; g.lineWidth = 2; g.strokeRect(q.x - 1, q.y - 1, q.w + 2, q.h + 2); g.lineWidth = 1; }
+  if (edUI.pos) { edUI.pos.max = Math.max(1, Math.round((end + 6) * TILE - vw * 0.5)); edUI.pos.value = Math.round(edView.x); }
+}
+// ---------- Actions ----------
+function eoHit(px, py) { // tous les éléments sous le doigt, le plus récent d'abord
+  const out = []; for (let i = ED.obj.length - 1; i >= 0; i--) { const q = eoBox(ED.obj[i]); if (px >= q.x && px < q.x + q.w && py >= q.y && py < q.y + q.h) out.push(i); }
+  return out.sort((a, b) => eoBox(ED.obj[a]).w * eoBox(ED.obj[a]).h - eoBox(ED.obj[b]).w * eoBox(ED.obj[b]).h);
+}
+function edPlace(tx, ty) {
+  if (tx < ED_SAFE) { edSay('La zone de départ reste libre (colonnes 0 à ' + (ED_SAFE - 1) + ').', 'warn'); return false; }
+  if (tx >= ED_LEN) return false;
+  if (edView.tool[0] === '*') {
+    const st = eoStamp(+edView.tool.slice(1)).map(o => { const q = o.slice(); q[1] += tx; return q; });
+    if (ED.obj.length + st.length > ED_OBJ) { edSay('Niveau trop grand.', 'bad'); return false; }
+    const taken = new Set(st.filter(o => EO_CELL.includes(o[0])).map(o => o[1] + ':' + o[2]));
+    ED.obj = ED.obj.filter(o => !(EO_CELL.includes(o[0]) && taken.has(o[1] + ':' + o[2]))).concat(st); return true;
+  }
+  const k = edView.tool, y = EO_GROUND.includes(k) ? 0 : edClamp(ty, 0, ED_ROWS - 1);
+  if (!EO_GROUND.includes(k) && (ty < 0 || ty >= ED_ROWS)) return false;
+  if (ED.obj.some(o => o[0] === k && o[1] === tx && o[2] === y)) return false;
+  if (k === 'END') ED.obj = ED.obj.filter(o => o[0] !== 'END');
+  if (EO_CELL.includes(k)) ED.obj = ED.obj.filter(o => !(EO_CELL.includes(o[0]) && o[1] === tx && o[2] === y));
+  if (ED.obj.length >= ED_OBJ) { edSay('Niveau trop grand.', 'bad'); return false; }
+  ED.obj.push(eoNew(k, tx, y)); return true;
+}
+function edApply(px, py, dragging) {
+  const tx = Math.floor(px / TILE), ty = Math.floor((GY - py) / TILE);
+  if (edView.mode === 'build') { if (dragging && edView.tool[0] === '*') return; if (edPlace(tx, ty)) { tone(720, 0.03, 'square', 0.025); edChanged(); } }
+  else if (edView.mode === 'del') { const hits = eoHit(px, py); if (hits.length) { ED.obj.splice(hits[0], 1); edView.sel = -1; tone(220, 0.04, 'square', 0.03); edChanged(); } }
+  else { const hits = eoHit(px, py); edView.sel = hits.length ? hits[(hits.indexOf(edView.sel) + 1) % hits.length] : -1; edRefresh(); }
+}
+function edMoveSel(dx, dy) {
+  const o = ED.obj[edView.sel]; if (!o) return;
+  o[1] = edClamp(o[1] + dx, ED_SAFE, ED_LEN); if (!EO_GROUND.includes(o[0])) o[2] = edClamp(o[2] + dy, 0, ED_ROWS - 1); edChanged();
+}
+function edDupSel() { const o = ED.obj[edView.sel]; if (!o || ED.obj.length >= ED_OBJ) return; const q = o.slice(); q[1] = Math.min(ED_LEN, q[1] + 1); ED.obj.push(q); edView.sel = ED.obj.length - 1; edChanged(); }
+function edDelSel() { if (!ED.obj[edView.sel]) return; ED.obj.splice(edView.sel, 1); edView.sel = -1; edChanged(); }
+function edParam(i, dir) { const o = ED.obj[edView.sel]; if (!o) return; const p = EO[o[0]][1][i]; o[i + 3] = Math.round(edClamp(o[i + 3] + dir * p[4], p[2], p[3]) * 100) / 100; edChanged(); }
 // ---------- Interface ----------
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -5878,180 +6278,157 @@ function h(tag, attrs, ...kids) {
   kids.forEach(c => { if (c != null) e.append(c); });
   return e;
 }
-function edSay(msg, kind) { if (!edUI.msg) return; edUI.msg.textContent = msg; edUI.msg.className = 'edmsg ' + (kind || ''); }
-function edChanged(structural) {
-  ED.ver = null; edFail = -1; edDraftSave(); edPush(!structural);
-  if (structural) edRenderList();
-  edRefresh();
+function edSay(msg, kind) { if (!edUI.msg) return; edUI.msg.textContent = msg; edUI.msg.className = 'gdmsg ' + (kind || ''); edUI.msg.hidden = !msg; clearTimeout(edUI.msgT); if (msg && !edBusy && kind !== 'bad') edUI.msgT = setTimeout(() => { edUI.msg.hidden = true; }, 3500); }
+function edChanged() { ED.ver = null; edFail = -1; edDraftSave(); edPush(); edRefresh(); }
+function edIcon(tool) {
+  const c = h('canvas', { width: 80, height: 64, 'aria-hidden': 'true' }), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  let objs = tool[0] === '*' ? eoStamp(+tool.slice(1)) : [eoNew(tool, 0, 0)];
+  const portal = tool[0] === '*' && objs.find(o => /^P[1-4]$/.test(o[0])); if (portal) objs = [portal]; // une phase entière serait illisible : on montre son portail
+  const boxes = objs.filter(o => o[0] !== 'G' || tool === 'G').map(eoBox);
+  let x0 = Math.min(...boxes.map(q => q.x)), x1 = Math.max(...boxes.map(q => q.x + q.w)), y0 = Math.min(...boxes.map(q => q.y)), y1 = Math.max(...boxes.map(q => q.y + q.h));
+  if (tool === 'AX') y0 -= 8;
+  const s = Math.min(3.2, 76 / (x1 - x0), 58 / (y1 - y0));
+  g.translate(40 - (x0 + x1) / 2 * s, 34 - (y0 + y1) / 2 * s); g.scale(s, s);
+  objs.forEach(o => eoDraw(g, o, 'meadow')); return c;
+}
+function edShowTab(i) {
+  edTab = i; const tab = EO_TABS[i], box = edUI.pal; box.textContent = '';
+  const tools = tab[1] || EO_STAMPS.map((t, k) => '*' + k);
+  tools.forEach(t => {
+    const name = t[0] === '*' ? EO_STAMPS[+t.slice(1)][0] : EO[t][0];
+    box.append(h('button', { type: 'button', class: 'gdobj' + (edView.tool === t ? ' on' : ''), id: 'eo-' + t.replace('*', 't'), title: name, 'aria-label': name, onclick: () => { edView.tool = t; edView.mode = 'build'; edShowTab(edTab); edRefresh(); edSay(name, ''); } }, edIcon(t), h('small', { text: name })));
+  });
+  [...edUI.tabs.children].forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
 }
 function edBuildUI() {
   edBuilt = true;
-  const u = edUI;
-  u.name = h('input', { type: 'text', maxlength: 24, 'aria-label': 'Nom du niveau', oninput: () => { ED.name = u.name.value.toUpperCase(); edChanged(); } });
+  const u = edUI, btn = (text, label, fn, cls) => h('button', { type: 'button', class: cls || 'gdb', text, title: label, 'aria-label': label, onclick: fn });
+  // barre du haut
+  u.bMenu = btn('☰', 'Menu du niveau', () => { u.menu.hidden = !u.menu.hidden; }); u.bMenu.id = 'gdMenu';
+  u.bUndo = btn('↶', 'Annuler', () => edUndo(-1)); u.bRedo = btn('↷', 'Rétablir', () => edUndo(1));
+  u.pos = h('input', { type: 'range', min: 0, max: 100, step: 1, value: 0, class: 'gdpos', 'aria-label': 'Position dans le niveau', oninput: () => { edView.x = +u.pos.value; edPaint(); } });
+  u.bZo = btn('−', 'Dézoomer', () => edZoom(-1)); u.bZi = btn('+', 'Zoomer', () => edZoom(1));
+  u.bHere = btn('▶ Ici', 'Tester à partir de l\'écran affiché', () => edTest(Math.floor(edView.x / TILE) + 2)); u.bHere.id = 'gdHere';
+  u.bTest = btn('▶ Tester', 'Tester depuis le départ', () => edTest(0), 'gdb play'); u.bTest.id = 'gdTest';
+  // zone de dessin
+  u.cv = h('canvas', { class: 'gdcv', tabindex: 0, 'aria-label': 'Grille du niveau' });
+  u.msg = h('p', { class: 'gdmsg', role: 'status', 'aria-live': 'polite' }); u.msg.hidden = true;
+  // barre du bas
+  u.modes = [['build', 'Construire'], ['edit', 'Modifier'], ['del', 'Supprimer']].map(([m, t]) => { const b = btn(t, t, () => { edView.mode = m; edRefresh(); }, 'gdmode'); b.id = 'gd-' + m; b.dataset.m = m; return b; });
+  u.tabs = h('div', { class: 'gdtabs', role: 'tablist' });
+  EO_TABS.forEach((t, i) => u.tabs.append(h('button', { type: 'button', role: 'tab', class: 'gdtab', id: 'gdtab' + i, text: t[0], onclick: () => { edView.mode = 'build'; edShowTab(i); edRefresh(); } })));
+  u.pal = h('div', { class: 'gdpal', role: 'tabpanel' });
+  u.selbar = h('div', { class: 'gdsel' });
+  u.bSwipe = btn('Glisser', 'Glisser pour poser ou effacer en continu', () => { edView.swipe = !edView.swipe; edRefresh(); }, 'gdmode swipe'); u.bSwipe.id = 'gdSwipe';
+  // menu du niveau
+  u.name = h('input', { type: 'text', maxlength: 24, 'aria-label': 'Nom du niveau', oninput: () => { ED.name = u.name.value.toUpperCase(); edDraftSave(); edPush(); } });
   u.theme = h('select', { 'aria-label': 'Univers', onchange: () => { ED.theme = u.theme.value; const s = edThemeSrc(ED.theme); ED.dbl = !!s.dbl; ED.grav = s.grav || 1; ED.speed = s.speed || 112; edSettingsToUI(); edChanged(); } }, ...ED_THEMES.map(t => h('option', { value: t[0], text: t[1] })));
   u.speed = h('input', { type: 'range', min: 90, max: 200, step: 2, 'aria-label': 'Vitesse du héros', oninput: () => { ED.speed = +u.speed.value; u.speedV.textContent = ED.speed; edChanged(); } });
   u.speedV = h('output', { text: '112' });
   u.grav = h('select', { 'aria-label': 'Gravité', onchange: () => { ED.grav = +u.grav.value; edChanged(); } }, h('option', { value: 1, text: 'Normale' }), h('option', { value: 0.7, text: 'Légère' }), h('option', { value: 0.55, text: 'Lune' }), h('option', { value: 1.25, text: 'Lourde' }));
   u.dbl = h('input', { type: 'checkbox', 'aria-label': 'Double saut', onchange: () => { ED.dbl = u.dbl.checked; edChanged(); } });
-  u.map = h('canvas', { width: 1000, height: 60, class: 'edmap', role: 'img', 'aria-label': 'Aperçu du niveau' });
   u.info = h('div', { class: 'edinfo' });
-  u.pal = h('div', { class: 'edpal', role: 'tabpanel' });
-  u.ins = h('p', { class: 'edins' });
-  u.tabs = h('div', { class: 'edtabs', role: 'tablist' });
-  u.cards = ED_CATS.map((cat, ci) => {
-    const card = (name, help, color, ps, fn) => h('button', { type: 'button', class: 'edcard', style: '--c:' + color, title: help, onclick: fn }, edThumb(ps), h('b', { text: name }), h('small', { text: help }));
-    return cat[1] ? cat[1].map(k => card(ED_P[k][0], ED_P[k][2], ED_P[k][1], [edNewPiece(k)], () => edAdd(k))) : ED_TPL.map(t => card(t[0], t[1], '#d08a3a', t[2], () => edAddMany(t[2])));
-  });
-  ED_CATS.forEach((cat, ci) => u.tabs.append(h('button', { type: 'button', role: 'tab', class: 'edtab', id: 'edtab' + ci, text: cat[0], onclick: () => edShowTab(ci) })));
-  u.bUndo = h('button', { type: 'button', class: 'alt', text: '↶ Annuler', onclick: () => edUndo(-1) });
-  u.bRedo = h('button', { type: 'button', class: 'alt', text: '↷ Rétablir', onclick: () => edUndo(1) });
-  u.list = h('ol', { class: 'edlist' });
-  u.msg = h('p', { class: 'edmsg', role: 'status', 'aria-live': 'polite' });
   u.slots = h('select', { 'aria-label': 'Mes niveaux sauvegardés' });
-  u.code = h('textarea', { rows: 3, class: 'edcode', placeholder: 'Colle ici un code de niveau (GD1:…) puis « Importer »', 'aria-label': 'Code de partage', spellcheck: 'false' });
-  u.bTest = h('button', { type: 'button', text: 'TESTER ▶', onclick: () => edTest(0) });
-  u.bVer = h('button', { type: 'button', class: 'alt', text: 'VÉRIFIER', onclick: edVerify });
-  u.bSave = h('button', { type: 'button', class: 'alt', text: 'SAUVER', onclick: edSave });
-  u.bLoad = h('button', { type: 'button', class: 'alt', text: 'Charger', onclick: edLoad });
-  u.bDel = h('button', { type: 'button', class: 'alt', id: 'edDel', text: 'Supprimer', onclick: () => { if (!u.slots.value) return; confirmTap(u.bDel, 'Sûr ? Retouche.', edDelete, 'Supprimer'); } });
-  u.bNew = h('button', { type: 'button', class: 'alt', id: 'edNew', text: 'Nouveau niveau', onclick: () => confirmTap(u.bNew, 'Effacer ce brouillon ? Retouche.', () => { ED = edBlank(ED.theme); edSel = -1; edHistReset(); edSettingsToUI(); edRenderList(); edDraftSave(); edRefresh(); edSay('Nouveau niveau.', ''); }, 'Nouveau niveau') });
-  u.bExp = h('button', { type: 'button', class: 'alt', text: 'Exporter (code)', onclick: edExport });
-  u.bImp = h('button', { type: 'button', class: 'alt', text: 'Importer', onclick: edImport });
-  u.bQuit = h('button', { type: 'button', text: 'Quitter', onclick: edQuit });
+  u.code = h('textarea', { rows: 2, class: 'edcode', placeholder: 'Colle ici un code de niveau (GD1: ou GD2:) puis « Importer »', 'aria-label': 'Code de partage', spellcheck: 'false' });
+  u.bVer = btn('VÉRIFIER', 'Chercher une solution', () => { u.menu.hidden = true; edVerify(); }); u.bVer.id = 'gdVer';
+  u.bSave = btn('SAUVER', 'Sauver le niveau', edSave);
+  u.bLoad = btn('Charger', 'Charger le niveau choisi', edLoad);
+  u.bDel = btn('Supprimer', 'Supprimer le niveau sauvegardé', () => { if (!u.slots.value) return; confirmTap(u.bDel, 'Sûr ? Retouche.', edDelete, 'Supprimer'); }); u.bDel.id = 'edDel';
+  u.bNew = btn('Nouveau niveau', 'Repartir d\'un niveau vide', () => confirmTap(u.bNew, 'Effacer ce brouillon ? Retouche.', () => { ED = edBlank(ED.theme); edView.sel = -1; edView.x = 0; edHistReset(); edSettingsToUI(); edDraftSave(); edRefresh(); edSay('Nouveau niveau.', ''); }, 'Nouveau niveau')); u.bNew.id = 'edNew';
+  u.bExp = btn('Exporter (code)', 'Copier le code de partage', edExport);
+  u.bImp = btn('Importer', 'Importer un code', edImport);
+  u.bQuit = btn('Quitter l\'atelier', 'Quitter l\'atelier', edQuit); u.bQuit.id = 'gdQuit';
+  u.menu = h('div', { class: 'gdmenu', role: 'dialog', 'aria-label': 'Menu du niveau' },
+    h('div', { class: 'edbar' }, h('h2', { text: 'ATELIER' }), btn('Fermer', 'Fermer le menu', () => { u.menu.hidden = true; edRefresh(); })),
+    h('div', { class: 'edset' }, h('label', {}, 'Nom ', u.name), h('label', {}, 'Univers ', u.theme), h('label', {}, 'Vitesse ', u.speed, ' ', u.speedV), h('label', {}, 'Gravité ', u.grav), h('label', { class: 'chk' }, u.dbl, ' Double saut')),
+    u.info,
+    h('div', { class: 'edbar' }, u.bVer, u.bSave, u.bNew),
+    h('div', { class: 'edbar' }, h('label', {}, 'Mes niveaux ', u.slots), u.bLoad, u.bDel),
+    h('div', { class: 'edbar' }, u.bExp, u.bImp), u.code,
+    h('div', { class: 'edbar' }, u.bQuit));
+  u.menu.hidden = true;
   edEl.append(
-    h('div', { class: 'edhead' }, h('h2', { text: 'ATELIER DE NIVEAUX' }), h('div', { class: 'edbar' }, u.bUndo, u.bRedo, u.bQuit)),
-    h('div', { class: 'edset' },
-      h('label', {}, 'Nom ', u.name), h('label', {}, 'Univers ', u.theme),
-      h('label', {}, 'Vitesse ', u.speed, ' ', u.speedV), h('label', {}, 'Gravité ', u.grav), h('label', { class: 'chk' }, u.dbl, ' Double saut')),
-    u.map, u.info, u.ins,
-    h('div', { class: 'edcols' }, h('div', { class: 'edside' }, h('h3', { text: 'Ajouter une pièce' }), u.tabs, u.pal), h('div', { class: 'edmain' }, h('h3', { text: 'Ton niveau (de gauche à droite)' }), u.list)),
-    h('div', { class: 'edbar' }, u.bTest, u.bVer, u.bSave),
-    u.msg,
-    h('div', { class: 'edbar' }, h('label', {}, 'Mes niveaux ', u.slots), u.bLoad, u.bDel, u.bNew),
-    h('div', { class: 'edbar' }, u.bExp, u.bImp), u.code);
+    h('div', { class: 'gdtop' }, u.bMenu, u.bUndo, u.bRedo, u.pos, u.bZo, u.bZi, u.bHere, u.bTest),
+    h('div', { class: 'gdview' }, u.cv, u.msg),
+    h('div', { class: 'gdbot' }, h('div', { class: 'gdmodes' }, ...u.modes), h('div', { class: 'gdmid' }, u.tabs, u.pal, u.selbar), u.bSwipe),
+    u.menu);
+  edBindCanvas();
+  window.addEventListener('resize', edPaint);
 }
-function edShowTab(i) {
-  edTab = i; edUI.pal.textContent = ''; edUI.cards[i].forEach(c => edUI.pal.append(c));
-  [...edUI.tabs.children].forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
-  edUI.pal.setAttribute('aria-labelledby', 'edtab' + i);
+function edZoom(d) { const s0 = edScale(), mid = edView.x + edUI.cv.clientWidth / s0 / 2; edView.z = edClamp(edView.z + d * 0.4, 1.2, 3.6); edView.x = mid - edUI.cv.clientWidth / edScale() / 2; edPaint(); }
+function edBindCanvas() {
+  const c = edUI.cv; let drag = null;
+  const world2 = e => { const r = c.getBoundingClientRect(), s = edScale(); return { px: (e.clientX - r.left) / s + edView.x, py: (e.clientY - r.top) / s + (GY + 26 - r.height / s) }; };
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (edBusy) return; c.focus({ preventScroll: true }); try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: edView.x, moved: false, last: '' };
+    if (edView.swipe && edView.mode !== 'edit') { const p = world2(e); edApply(p.px, p.py, false); drag.last = Math.floor(p.px / TILE) + ':' + Math.floor((GY - p.py) / TILE); }
+  });
+  c.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) drag.moved = true;
+    if (edView.swipe && edView.mode !== 'edit') { const p = world2(e), k = Math.floor(p.px / TILE) + ':' + Math.floor((GY - p.py) / TILE); if (k !== drag.last) { drag.last = k; edApply(p.px, p.py, true); } }
+    else if (drag.moved) { edView.x = drag.x - (e.clientX - drag.sx) / edScale(); edPaint(); }
+  });
+  const up = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (e.type === 'pointerup' && !d.moved && !(edView.swipe && edView.mode !== 'edit')) { const p = world2(e); edApply(p.px, p.py, false); } };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey) edZoom(e.deltaY > 0 ? -1 : 1); else { edView.x += (e.deltaX + e.deltaY) / edScale(); edPaint(); } }, { passive: false });
 }
-function edSettingsToUI() { const u = edUI; u.name.value = ED.name; u.theme.value = ED.theme; u.speed.value = ED.speed; u.speedV.textContent = ED.speed; u.grav.value = String(ED.grav); if (u.grav.value !== String(ED.grav)) { u.grav.append(h('option', { value: ED.grav, text: '×' + ED.grav })); u.grav.value = String(ED.grav); } u.dbl.checked = !!ED.dbl; }
+function edSelBar() {
+  const box = edUI.selbar; box.textContent = '';
+  const o = ED.obj[edView.sel];
+  if (!o) { box.append(h('p', { class: 'gdhint', text: 'Touche un élément de la grille pour le déplacer ou le régler.' })); return; }
+  const b = (t, l, fn) => h('button', { type: 'button', class: 'gdb', text: t, title: l, 'aria-label': l, onclick: fn });
+  box.append(h('b', { text: EO[o[0]][0] }), b('◀', 'Gauche', () => edMoveSel(-1, 0)), b('▲', 'Monter', () => edMoveSel(0, 1)), b('▼', 'Descendre', () => edMoveSel(0, -1)), b('▶', 'Droite', () => edMoveSel(1, 0)), b('⧉', 'Dupliquer', edDupSel), b('✕', 'Supprimer l\'élément', edDelSel));
+  EO[o[0]][1].forEach((p, i) => box.append(h('span', { class: 'gdparam' }, h('small', { text: p[1] }), b('−', p[1] + ' : moins', () => edParam(i, -1)), h('output', { text: String(o[i + 3]) }), b('+', p[1] + ' : plus', () => edParam(i, 1)))));
+}
+function edSettingsToUI() { const u = edUI; u.name.value = ED.name; u.theme.value = ED.theme; u.speed.value = ED.speed; u.speedV.textContent = ED.speed; u.grav.value = String(ED.grav); if (u.grav.value !== String(ED.grav)) { u.grav.append(h('option', { value: ED.grav, text: '×' + ED.grav })); u.grav.value = String(ED.grav); } u.dbl.checked = ED.dbl; }
 function edSlotsRefresh(selectName) {
   const a = edLoadAll(); edUI.slots.textContent = '';
   if (!a.length) edUI.slots.append(h('option', { value: '', text: '(aucun)' }));
   a.forEach((s, i) => edUI.slots.append(h('option', { value: i, text: s.n + (s.v ? ' ✓' : '') })));
   if (selectName != null) { const i = a.findIndex(s => s.n === selectName); if (i >= 0) edUI.slots.value = String(i); }
 }
-function edRenderList() {
-  const u = edUI; u.list.textContent = '';
-  if (!ED.pieces.length) u.list.append(h('li', { class: 'edempty', text: 'Vide : ajoute des pièces avec les boutons « + ».' }));
-  ED.pieces.forEach((p, i) => {
-    const def = ED_P[p[0]], li = h('li', { class: 'edrow' + (i === edSel ? ' sel' : '') + (i === edFail ? ' fail' : ''), style: '--c:' + def[1] });
-    li.addEventListener('click', e => { if (e.target.closest('input,button')) return; edSel = i; edRenderList(); edRefresh(); });
-    li.append(h('span', { class: 'ednum', text: String(i + 1) }), h('b', { class: 'edname', text: def[0] }));
-    const ps = h('span', { class: 'edparams' });
-    def[3].forEach((d, j) => {
-      const inp = h('input', { type: 'number', min: d[2], max: d[3], step: d[4], value: p[j + 1], 'aria-label': def[0] + ' ' + (i + 1) + ' : ' + d[1] });
-      inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (!isFinite(v)) return; p[j + 1] = edClamp(v, d[2], d[3]); edFixSB(p); edChanged(false); });
-      inp.addEventListener('change', () => { const q = edSanitizePiece(p); q.forEach((v, k) => { p[k] = v; }); inp.value = p[j + 1]; edChanged(true); });
-      inp.addEventListener('focus', () => { if (edSel !== i) { edSel = i; edHighlight(); edRefresh(); } });
-      ps.append(h('label', {}, d[1] + ' ', inp));
-    });
-    li.append(ps);
-    if (p[0] === 'PF') {
-      const note = h('small', { class: 'ednote' }), upd = () => { const top = p[2] + p[3]; note.textContent = 'sommet à ' + top + ' tuile' + (top > 1 ? 's' : '') + ' du sol' + (p[4] ? ' · ' + p[4] + ' pic' + (p[4] > 1 ? 's' : '') : '') + (p[6] ? ' · chevauche de ' + p[6] : ''); };
-      upd(); li.append(note); ps.addEventListener('input', upd); ps.addEventListener('change', upd);
-    }
-    const mk = (txt, lbl, fn, dis) => h('button', { type: 'button', class: 'edmini', text: txt, 'aria-label': lbl + ' (pièce ' + (i + 1) + ')', title: lbl, disabled: dis ? '' : null, onclick: e => { e.stopPropagation(); fn(); } });
-    li.append(h('span', { class: 'edtools' },
-      mk('▶', 'Tester à partir d\'ici', () => edTest(i)), mk('▲', 'Monter', () => edMove(i, -1), i === 0), mk('▼', 'Descendre', () => edMove(i, 1), i === ED.pieces.length - 1),
-      mk('⧉', 'Dupliquer', () => edDup(i)), mk('✕', 'Supprimer', () => edRemove(i))));
-    u.list.append(li);
-  });
+function edRefresh() {
+  const u = edUI; if (!u.cv) return;
+  if (edView.sel >= ED.obj.length) edView.sel = -1;
+  u.modes.forEach(b => b.classList.toggle('on', b.dataset.m === edView.mode));
+  const editing = edView.mode === 'edit';
+  u.tabs.hidden = editing; u.pal.hidden = editing; u.selbar.hidden = !editing; if (editing) edSelBar();
+  u.bSwipe.classList.toggle('on', edView.swipe); u.bSwipe.setAttribute('aria-pressed', edView.swipe);
+  const end = eoEndTile(ED.obj);
+  u.info.textContent = end + ' colonnes · ≈ ' + Math.round(end * TILE / ED.speed) + ' s · ' + ED.obj.length + ' éléments · ' + ED.obj.filter(o => o[0] === 'CP').length + ' drapeau(x)' + (ED.ver && ED.ver.ok && ED.ver.sig === edSig() ? ' · ✓ vérifié' : '');
+  [u.bTest, u.bHere, u.bVer, u.bSave, u.bExp].forEach(x => { x.disabled = edBusy; });
+  u.bUndo.disabled = edBusy || edHi <= 0; u.bRedo.disabled = edBusy || edHi >= edHist.length - 1;
+  edPaint();
 }
-function edHighlight() { [...edUI.list.children].forEach((li, i) => { li.classList.toggle('sel', i === edSel); li.classList.toggle('fail', i === edFail); }); }
-function edAdd(k) {
-  if (ED.pieces.length >= ED_MAX) { edSay('Maximum ' + ED_MAX + ' pièces.', 'bad'); return; }
-  const at = edSel >= 0 ? edSel + 1 : ED.pieces.length; ED.pieces.splice(at, 0, edNewPiece(k)); edSel = at; edChanged(true);
-  const li = edUI.list.children[at]; if (li) li.scrollIntoView({ block: 'nearest' });
-}
-function edAddMany(list) {
-  if (ED.pieces.length + list.length > ED_MAX) { edSay('Maximum ' + ED_MAX + ' pièces.', 'bad'); return; }
-  const at = edSel >= 0 ? edSel + 1 : ED.pieces.length; ED.pieces.splice(at, 0, ...list.map(p => p.slice())); edSel = at + list.length - 1; edChanged(true);
-  const li = edUI.list.children[edSel]; if (li) li.scrollIntoView({ block: 'nearest' });
-  edSay(list.length + ' pièces ajoutées : lance VÉRIFIER pour contrôler que c\'est faisable.', '');
-}
-// Historique (annuler / rétablir) : instantanés du niveau ; les frappes rapprochées dans un champ sont regroupées
-const edSnapStr = () => JSON.stringify([ED.name, ED.theme, ED.dbl, ED.grav, ED.speed, ED.pieces]);
+// Historique (annuler / rétablir) : instantanés du niveau ; les gestes rapprochés (glisser) sont regroupés
+const edSnapStr = () => JSON.stringify([ED.name, ED.theme, ED.dbl, ED.grav, ED.speed, ED.obj]);
 function edHistReset() { edHist = [edSnapStr()]; edHi = 0; edHT = 0; }
-function edPush(coalesce) {
+function edPush() {
   const st = edSnapStr(); if (edHist[edHi] === st) return; const now = Date.now();
-  if (coalesce && edHT && now - edHT < 700 && edHi === edHist.length - 1 && edHi > 0) edHist[edHi] = st;
+  if (edHT && now - edHT < 250 && edHi === edHist.length - 1 && edHi > 0) edHist[edHi] = st;
   else { edHist = edHist.slice(0, edHi + 1); edHist.push(st); if (edHist.length > 100) edHist.shift(); edHi = edHist.length - 1; }
   edHT = now;
 }
 function edUndo(dir) {
   const j = edHi + dir; if (edBusy || j < 0 || j >= edHist.length) return;
-  const [n, t, d, g, sp, ps] = JSON.parse(edHist[j]); edHi = j; edHT = 0;
-  ED.name = n; ED.theme = t; ED.dbl = d; ED.grav = g; ED.speed = sp; ED.pieces = ps; ED.ver = null; edFail = -1; edSel = Math.min(edSel, ps.length - 1);
-  edSettingsToUI(); edRenderList(); edDraftSave(); edRefresh();
+  const [n, t, d, g, sp, obj] = JSON.parse(edHist[j]); edHi = j; edHT = 0;
+  ED.name = n; ED.theme = t; ED.dbl = d; ED.grav = g; ED.speed = sp; ED.obj = obj; ED.ver = null; edFail = -1; edView.sel = -1;
+  edSettingsToUI(); edDraftSave(); edRefresh();
 }
 document.addEventListener('keydown', e => {
-  if (state !== 'edit' || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
-  if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); edUndo(-1); } else if (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)) { e.preventDefault(); edUndo(1); }
+  if (state !== 'edit' || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+  if (e.ctrlKey || e.metaKey) {
+    if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); edUndo(-1); } else if (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)) { e.preventDefault(); edUndo(1); }
+    return;
+  }
+  const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.code];
+  if (mv) { e.preventDefault(); if (edView.mode === 'edit' && ED.obj[edView.sel]) edMoveSel(...mv); else { edView.x += mv[0] * 4 * TILE; edPaint(); } }
+  else if (e.code === 'Delete' || e.code === 'Backspace') { e.preventDefault(); edDelSel(); }
+  else if (e.code === 'Escape' && edUI.menu) edUI.menu.hidden = true;
 });
-function edMove(i, dir) { const j = i + dir; if (j < 0 || j >= ED.pieces.length) return; [ED.pieces[i], ED.pieces[j]] = [ED.pieces[j], ED.pieces[i]]; edSel = j; edChanged(true); }
-function edDup(i) { if (ED.pieces.length >= ED_MAX) return; ED.pieces.splice(i + 1, 0, ED.pieces[i].slice()); edSel = i + 1; edChanged(true); }
-function edRemove(i) { ED.pieces.splice(i, 1); edSel = Math.min(edSel, ED.pieces.length - 1); edChanged(true); }
-// ---------- Aperçu (mini-carte) ----------
-function edDraw(cvs, b, o) {
-  const L = b.L, c = cvs.getContext('2d'), Wd = cvs.width, Hd = cvs.height, by = o.by, vs = o.vs, x0 = o.x0, sc = (Wd - 6) / (o.x1 - x0);
-  c.clearRect(0, 0, Wd, Hd); c.fillStyle = '#dff3ff'; c.fillRect(0, 0, Wd, Hd);
-  const X = x => 3 + (x - x0) * sc, Yh = hp => by - hp * vs; // hp : hauteur au-dessus du sol, en pixels de jeu
-  const bar = (x, w, y, hh, col) => { c.fillStyle = col; c.fillRect(X(x), y, Math.max(1.5, w * sc), Math.max(1.5, hh)); };
-  (L.zones || []).forEach(z => { c.fillStyle = z.m < 1 ? 'rgba(47,160,208,.28)' : 'rgba(255,138,42,.28)'; c.fillRect(X(z.x0), 0, (z.x1 - z.x0) * sc, Hd); });
-  c.fillStyle = '#7a5a3a'; c.fillRect(0, by, Wd, Hd - by);
-  (L.modes || []).forEach(z => { if (z.m !== 4) { c.fillStyle = '#2b1d3a'; c.fillRect(X(z.x0), 0, Math.max(2, (z.x1 - z.x0) * sc), Yh(GY - CEIL)); } c.fillStyle = PTINT[z.m]; c.fillRect(X(z.x0), 0, Math.max(2, (z.x1 - z.x0) * sc), by); c.fillStyle = PCOL[z.m]; c.fillRect(X(z.x0), 0, 2, by); c.fillRect(X(z.x1), 0, 2, by); });
-  L.gaps.forEach(g => bar(g.x, g.w, by, Hd - by, '#2b1d3a'));
-  L.blocks.forEach(k => { bar(k.x, k.w, Yh(GY - k.y), k.h * vs, '#b9824a'); bar(k.x, k.w, Yh(GY - k.y), Math.max(1.5, 3 * vs), '#e8c080'); });
-  L.spikes.forEach(q => bar(q.x + 2, 12, Yh(GY - q.y), 16 * vs, q.f ? '#ff7a2a' : '#e0304a'));
-  L.pistons.forEach(p => bar(p.x, p.w, Yh(12), 12 * vs, '#d04a2a'));
-  L.axes.forEach(a => bar(a.x - 2, 4, Math.max(0, Yh(GY - 6)), 110 * vs, '#ff8a2a'));
-  L.rollers.forEach(r => bar(r.xm, 12, Yh(12), 12 * vs, '#c8933a'));
-  L.bombs.forEach(k => bar(k.x - 4, 8, Yh(30), 12 * vs, '#555'));
-  L.saws.forEach(q => bar(q.x - q.amp - 7, (q.amp + 7) * 2, Yh(14), 14 * vs, '#9aa4b4'));
-  L.birds.forEach(k => bar(k.xm, 12, Yh(k.h + 6), 12 * vs, '#2f8fe0'));
-  L.pads.forEach(p => bar(p.x, p.w, Yh(6), 6 * vs, '#3fbf5a'));
-  L.movers.forEach(m => { bar(m.x, m.w, Yh(m.y0 + m.amp + 8), (m.amp + 8) * vs, 'rgba(181,123,255,.5)'); bar(m.x, m.w, Yh(m.y0 + m.amp / 2 + 8), 8 * vs, '#b57bff'); });
-  L.coins.forEach(k => { if (k.k === 'h') bar(k.x - 3, 8, Yh(GY - k.y + 4), 8 * vs, '#ff4f9a'); });
-  L.checkpoints.forEach(p => { bar(p, 2, Yh(60), 60 * vs, '#1f9a3a'); bar(p, 12, Yh(60), 16 * vs, '#1f9a3a'); });
-  bar(L.endX - 6, 6, 0, by, '#ffd23f');
-  return { X, sc };
-}
-function edRefresh() {
-  const u = edUI; if (!u.map) return;
-  const b = edBuild(ED), L = b.L, Hd = u.map.height, { X, sc } = edDraw(u.map, b, { x0: 0, x1: L.endX, by: 44, vs: 0.22 }), c = u.map.getContext('2d');
-  const band = (i, col) => { if (i < 0 || i >= ED.pieces.length) return; const x0 = b.starts[i] * TILE, x1 = (b.starts[i + 1] != null ? b.starts[i + 1] : b.starts[i] + 4) * TILE; c.fillStyle = col; c.fillRect(X(x0), 0, Math.max(4, (x1 - x0) * sc), Hd); };
-  band(edSel, 'rgba(255,79,154,.35)'); band(edFail, 'rgba(224,48,74,.5)');
-  const n = Math.round(L.endX / TILE), secs = Math.round(L.endX / (ED.speed || SPEED));
-  u.info.textContent = n + ' tuiles · ≈ ' + secs + ' s · ' + ED.pieces.length + ' pièces · ' + L.checkpoints.length + ' drapeau(x)' + (ED.ver && ED.ver.ok && ED.ver.sig === edSig() ? ' · ✓ vérifié' : '');
-  u.ins.textContent = edSel >= 0 && edSel < ED.pieces.length ? 'Les nouvelles pièces se placent après la pièce n°' + (edSel + 1) + ' (' + ED_P[ED.pieces[edSel][0]][0] + '). Clique une autre ligne pour changer.' : 'Les nouvelles pièces se placent à la fin du niveau. Clique une ligne pour insérer après elle.';
-  [u.bTest, u.bVer, u.bSave, u.bExp].forEach(x => { x.disabled = edBusy; });
-  u.bUndo.disabled = edBusy || edHi <= 0; u.bRedo.disabled = edBusy || edHi >= edHist.length - 1;
-  u.bVer.textContent = edBusy ? 'Analyse…' : 'VÉRIFIER'; edHighlight();
-}
-// Vignette d'une pièce ou d'un modèle : le groupe est construit et dessiné comme dans le niveau
-function edThumb(ps) {
-  const cvs = h('canvas', { width: 120, height: 56, class: 'edthumb', 'aria-hidden': 'true' });
-  const cp = ps.map(p => { const q = p.slice(); if (ED_P[q[0]][3].length && ED_P[q[0]][3][ED_P[q[0]][3].length - 1][0] === 'd') q[q.length - 1] = 2; return q; });
-  if (cp[0][0] === 'Z' || cp[0][0] === 'ZE') { cp.length = 0; cp.push(['Z', 1.25], ['S', 1, 3], ['ZE']); }
-  const b = edBuild({ theme: 'meadow', name: '', dbl: false, grav: 1, speed: 112, pieces: cp }), x0 = (b.starts[0] - 1) * TILE, x1 = Math.min(x0 + 40 * TILE, Math.max(x0 + 9 * TILE, (b.L.endX / TILE - 8) * TILE));
-  edDraw(cvs, b, { x0, x1, by: 50, vs: 0.36 });
-  return cvs;
-}
 // ---------- Sauver / charger / partager ----------
-function edDraftNow() { if (!ED) return; clearTimeout(edTimer); try { localStorage.setItem(ED_DRAFT, JSON.stringify(edPack(ED))); } catch (e) {} }
-window.addEventListener('pagehide', edDraftNow);
 function edSave() {
   edDraftNow();
   const a = edLoadAll(), name = (ED.name || 'MON NIVEAU').trim() || 'MON NIVEAU', rec = edPack(ED); rec.n = name;
@@ -6059,26 +6436,27 @@ function edSave() {
   edStoreAll(a); edSlotsRefresh(name);
   edSay(edSaveFail ? 'Sauvegarde impossible ici (stockage bloqué) : utilise « Exporter (code) » pour garder ton niveau.' : 'Sauvé : « ' + name + ' » (' + a.length + ' niveau' + (a.length > 1 ? 'x' : '') + ').', edSaveFail ? 'bad' : 'ok');
 }
+function edOpenData(d, msg) { ED = d; edView.sel = -1; edView.x = 0; edFail = -1; edHistReset(); edSettingsToUI(); edDraftSave(); edUI.menu.hidden = true; edRefresh(); edSay(msg, 'ok'); }
 function edLoad() {
   const a = edLoadAll(), s = a[+edUI.slots.value]; if (!s) { edSay('Aucun niveau sauvegardé.', 'bad'); return; }
   const d = edUnpack(s); if (!d) { edSay('Ce niveau sauvegardé est illisible.', 'bad'); return; }
-  ED = d; edSel = -1; edFail = -1; edHistReset(); edSettingsToUI(); edRenderList(); edDraftSave(); edRefresh(); edSay('Chargé : « ' + d.name + ' ».', 'ok');
+  edOpenData(d, 'Chargé : « ' + d.name + ' ».');
 }
 function edDelete() { const a = edLoadAll(), i = +edUI.slots.value; if (!a[i]) return; const n = a[i].n; a.splice(i, 1); edStoreAll(a); edSlotsRefresh(); edSay('Supprimé : « ' + n + ' ».', ''); }
 const edB64 = s => btoa(unescape(encodeURIComponent(s))), edUnB64 = s => decodeURIComponent(escape(atob(s)));
 function edExport() {
-  const code = 'GD1:' + edB64(JSON.stringify(edPack(ED))); edUI.code.value = code; edUI.code.focus(); edUI.code.select();
+  const code = 'GD2:' + edB64(JSON.stringify(edPack(ED))); edUI.code.value = code; edUI.code.focus(); edUI.code.select();
   let p = null; try { p = navigator.clipboard && navigator.clipboard.writeText(code); } catch (e) {}
-  if (p && p.then) p.then(() => edSay('Code copié dans le presse-papiers (et affiché ci-dessous). Envoie-le : il suffit de le coller dans « Importer ».', 'ok'), () => edSay('Code affiché ci-dessous : copie-le à la main.', 'ok'));
-  else edSay('Code affiché ci-dessous : copie-le à la main.', 'ok');
+  if (p && p.then) p.then(() => edSay('Code copié (et affiché dans le menu). Envoie-le : il suffit de le coller dans « Importer ».', 'ok'), () => edSay('Code affiché dans le menu : copie-le à la main.', 'ok'));
+  else edSay('Code affiché dans le menu : copie-le à la main.', 'ok');
 }
 function edImport() {
-  const raw = edUI.code.value.trim().replace(/\s+/g, ''); if (!raw) { edSay('Colle d\'abord un code (GD1:…).', 'bad'); return; }
+  const raw = edUI.code.value.trim().replace(/\s+/g, ''); if (!raw) { edSay('Colle d\'abord un code (GD1: ou GD2:).', 'bad'); return; }
   try {
-    if (!raw.startsWith('GD1:')) throw 0;
+    if (!/^GD[12]:/.test(raw)) throw 0;
     const d = edUnpack(JSON.parse(edUnB64(raw.slice(4)))); if (!d) throw 0;
-    ED = d; edSel = -1; edFail = -1; edHistReset(); edSettingsToUI(); edRenderList(); edDraftSave(); edRefresh(); edSay('Importé : « ' + d.name + ' ». Pense à VÉRIFIER puis SAUVER.', 'ok');
-  } catch (e) { edSay('Code invalide : il doit commencer par GD1: et être complet.', 'bad'); }
+    edOpenData(d, 'Importé : « ' + d.name + ' ». Pense à VÉRIFIER puis SAUVER.');
+  } catch (e) { edSay('Code invalide : il doit commencer par GD1: ou GD2: et être complet.', 'bad'); }
 }
 // ---------- Ouverture / fermeture / test dans le jeu ----------
 const edStageEls = () => [document.querySelector('.stage'), document.querySelector('.bar')];
@@ -6086,64 +6464,45 @@ let edFrom = 'title';
 function openEditor() {
   if (state !== 'title' && state !== 'map') return;
   edFrom = state; if (state === 'map') leaveMap();
-  if (!edBuilt) {
+  const first = !edBuilt;
+  if (first) {
     edBuildUI();
     try { const dr = JSON.parse(localStorage.getItem(ED_DRAFT) || 'null'); ED = dr && edUnpack(dr); } catch (e) { ED = null; }
     if (!ED) ED = edBlank('meadow');
-    edHistReset(); edShowTab(0);
+    edHistReset();
   }
   state = 'edit'; titlebar.hidden = true; edStageEls().forEach((e, i) => { if (e && i < 2) e.hidden = true; });
-  edEl.hidden = false; edSettingsToUI(); edSlotsRefresh(); edRenderList(); edRefresh(); edSay('Compose ton niveau avec les boutons « + », puis VÉRIFIER (le jeu cherche une solution) et TESTER.', '');
+  edEl.hidden = false; edUI.menu.hidden = true; if (first) edShowTab(0); edSettingsToUI(); edSlotsRefresh(); edRefresh(); edSay('Choisis un élément puis touche la grille. Fais glisser pour avancer.', '');
   window.scrollTo(0, 0);
 }
-function edQuit() { if (edBusy) return; edEl.hidden = true; edStageEls().forEach((e, i) => { if (e && i < 2) e.hidden = false; }); state = edFrom; if (edFrom === 'map') { mapbar.hidden = false; refreshMapBar(); } cv.focus({ preventScroll: true }); }
-function edTest(i) {
-  if (edBusy) return; if (!ED.pieces.length) { edSay('Ajoute au moins une pièce.', 'bad'); return; }
-  const b = edBuild(ED); let startX = 0;
-  if (i > 0) { // recule jusqu'à 6 tuiles, mais seulement sur du sol libre (ni bloc, ni trou, ni pic au sol)
+function edQuit() { if (edBusy) return; edDraftNow(); edEl.hidden = true; edStageEls().forEach((e, i) => { if (e && i < 2) e.hidden = false; }); state = edFrom; if (edFrom === 'map') { mapbar.hidden = false; refreshMapBar(); } cv.focus({ preventScroll: true }); }
+const edStop = document.getElementById('edStop');
+function edTest(tile) {
+  if (edBusy) return; if (!ED.obj.length) { edSay('Pose au moins un élément.', 'bad'); return; }
+  const b = eoBuild(ED); let startX = 0;
+  if (tile > ED_SAFE) { // on repart du sol libre le plus proche avant l'écran affiché
     const L = b.L, clear = t => { const x0 = t * TILE; return !L.blocks.some(k => k.x < x0 + TILE + 2 && k.x + k.w > x0 - 2 && k.y + k.h > GY - 15) && !L.gaps.some(g => g.x < x0 + TILE + 4 && g.x + g.w > x0 - 4) && !L.spikes.some(q => Math.abs(q.x - x0) < 2 * TILE && q.y >= GY - TILE); };
-    let t = b.starts[i]; for (let k = 1; k <= 6 && t - 1 > 0 && clear(t - 1); k++) t--;
+    let t = Math.min(tile, eoEndTile(ED.obj) - 3); while (t > 0 && !clear(t)) t--;
     startX = Math.max(0, t * TILE);
   }
   TEST = { L: b.L, startX, keep: { perks: G.perks, bonus: G.bonus, lives: G.lives, maxLives: G.maxLives, cp: G.cp, snap: G.snap, level: G.level, wallet: G.wallet, boost: G.boost } };
   G.perks = {}; G.bonus = 0; G.boost = {};
-  edEl.hidden = true; edStageEls().forEach((e, k) => { if (e && k < 2) e.hidden = false; }); edBackBtn.hidden = false;
+  edEl.hidden = true; edStageEls().forEach((e, k) => { if (e && k < 2) e.hidden = false; }); edBackBtn.hidden = false; edStop.hidden = false;
   initAudio(); beginLevel(); cv.focus({ preventScroll: true });
 }
 function exitTest() {
   if (!TEST) return; const k = TEST.keep; TEST = null;
   G.perks = k.perks; G.bonus = k.bonus; G.lives = k.lives; G.maxLives = k.maxLives; G.cp = k.cp; G.snap = k.snap; G.level = k.level; G.wallet = k.wallet; G.boost = k.boost;
   setLevel(LEVELS[G.level].shooter ? 0 : G.level); world = createWorld(LEVEL, perksNow(), -1, null); particles = []; chunks = []; toasts = []; holding = false; pressQ = false;
-  edBackBtn.hidden = true; contEl.hidden = true; state = 'edit';
+  edBackBtn.hidden = true; edStop.hidden = true; contEl.hidden = true; state = 'edit';
   edStageEls().forEach((e, i) => { if (e && i < 2) e.hidden = true; }); edEl.hidden = false; edRefresh(); window.scrollTo(0, 0);
 }
+edStop.addEventListener('click', () => exitTest());
 tbEdit.addEventListener('click', () => { initAudio(); openEditor(); });
 document.getElementById('mapEdit').addEventListener('click', () => { initAudio(); openEditor(); });
 document.getElementById('edOpen').addEventListener('click', () => { initAudio(); openEditor(); });
 edBackBtn.addEventListener('click', () => { exitTest(); });
 
-// ---------- Mode admin : ?admin dans l'adresse, ou 5 touchers rapides sur le titre ----------
-(function () {
-  const el = document.getElementById('admin'), q = id => document.getElementById(id);
-  const show = () => { el.hidden = false; };
-  if (/admin/.test(location.search + location.hash)) show();
-  let taps = [];
-  document.querySelector('h1').addEventListener('click', () => { const n = Date.now(); taps = taps.filter(t => n - t < 3000); taps.push(n); if (taps.length >= 5) { taps = []; el.hidden = !el.hidden; } });
-  q('adGod').addEventListener('change', e => { ADMIN.god = e.target.checked; cv.focus({ preventScroll: true }); });
-  q('adSpd').addEventListener('change', e => { ADMIN.mult = parseFloat(e.target.value); cv.focus({ preventScroll: true }); });
-  q('adHide').addEventListener('click', () => { el.hidden = true; ADMIN.god = false; ADMIN.mult = 1; q('adGod').checked = false; q('adSpd').value = '1'; });
-  q('adUnlock').addEventListener('click', () => { G.unlocked = LEVELS.length - 1; saveGame(); if (state === 'map') refreshMapBar(); toast('NIVEAUX DEBLOQUES', '#ffd23f'); });
-  q('adPerks').addEventListener('click', () => { PERKS.forEach(p => { G.perks[p.id] = true; }); saveGame(); toast('TOUS LES ATOUTS', '#ffd23f'); });
-  q('adCoins').addEventListener('click', () => { G.wallet += 500; saveGame(); if (state === 'map') refreshMapBar(); toast('+500 PIECES', '#ffd23f'); });
-  q('adGo').addEventListener('click', () => {
-    if (state === 'shoot' && SG) { westSkipTo(SG, Math.round(+q('adPos').value / 100 * (WAVES.length - 1) * 1.087)); return; }
-    if (state !== 'play') { toast('LANCE UN NIVEAU', '#ff8a8a'); return; }
-    let t = Math.floor(LEVEL.endX * (+q('adPos').value) / 100 / TILE);
-    while (t < LEVEL.endX / TILE - 4 && (gapTiles.has(t) || busyTiles.has(t) || gapTiles.has(t + 1) || gapTiles.has(t + 2))) t++;
-    const p = world.p; p.x = t * TILE; p.y = GY - PS; p.vy = 0; p.grounded = true; world.inv = 1; cv.focus({ preventScroll: true });
-  });
-  q('adWin').addEventListener('click', () => { if (state === 'shoot' && SG) { SG.wave = WAVES.length - 1; SG.phase = 'won'; SG.wonT = 2; return; } if (state !== 'play') return; if (LEVEL.boss) { world.p.x = LEVEL.endX; cv.focus({ preventScroll: true }); } else { world.p.x = LEVEL.endX; } });
-})();
 </script>
 
 <script>
